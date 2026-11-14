@@ -125,6 +125,7 @@
                                 <field name="operador_id"/>
                                 <field name="labor_id"/>
                                 <field name="cosecha_id"/>
+                                <field name="unidad_negocio_id" optional="show"/>
                                 <field name="descripcion" optional="show"/>
                                 <field name="fecha_desde"/>
                                 <field name="fecha_hasta"/>

@@ -268,8 +268,24 @@ class FincaLiquidacion(models.Model):
         dist[ultima] = round(dist[ultima] + cubierto - sum(dist.values()), 2)
         return dist
 
+    def _distribucion_unidad(self, operador):
+        """Unidad de negocio del gasto de un operador, en porcentaje: la parte
+        de lo que paga esta liquidación que son jornales marcados con una
+        unidad (p. ej. Ganadería)."""
+        self.ensure_one()
+        jornales = self.jornal_ids.filtered(lambda j: j.operador_id == operador)
+        total = sum(jornales.mapped('total')) + sum(
+            self.maquinaria_ids.filtered(lambda m: m.operador_id == operador).mapped('valor'))
+        por_unidad = {}
+        for j in jornales.filtered('unidad_negocio_id'):
+            por_unidad[j.unidad_negocio_id.id] = por_unidad.get(j.unidad_negocio_id.id, 0.0) + j.total
+        if not total or not por_unidad:
+            return {}
+        return {str(u): round(v * 100.0 / total, 2) for u, v in por_unidad.items()}
+
     def _distribucion_giro(self, operador):
         dist = dict(self._distribucion_maquinaria(operador) or {})
+        dist.update(self._distribucion_unidad(operador))
         dist.update(self._distribucion_cosecha(operador))
         return dist or False
 

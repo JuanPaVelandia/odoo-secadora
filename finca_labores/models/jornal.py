@@ -46,6 +46,16 @@ class FincaJornal(models.Model):
              'misma analítica de las facturas y pasa al asiento del giro. Se '
              'propone la del último registro de la misma finca.',
     )
+    unidad_negocio_id = fields.Many2one(
+        'account.analytic.account',
+        string='Unidad de negocio',
+        index='btree_not_null',
+        ondelete='restrict',
+        domain="[('plan_id.name', '=ilike', 'unidad de negocio'), "
+               "('company_id', 'in', (False, company_id))]",
+        help='Para lo que no es del cultivo (p. ej. Ganadería: cercas, potreros). '
+             'Pasa al asiento del giro junto con la cosecha. Vacío = no se marca.',
+    )
     finca_id = fields.Many2one(
         'secadora.lugar',
         string='Finca',

@@ -18,6 +18,7 @@
                     </header>
                     <field name="name" readonly="1" optional="show"/>
                     <field name="cosecha_id" optional="show" readonly="state != 'borrador'" options="{'no_create': True}"/>
+                    <field name="unidad_negocio_id" optional="show" options="{'no_create': True}"/>
                     <field name="finca_id" readonly="state != 'borrador'"/>
                     <field name="fecha_desde" readonly="state != 'borrador'"/>
                     <field name="fecha_hasta" readonly="state != 'borrador'"/>
@@ -60,6 +61,7 @@
                         <group>
                             <group>
                                 <field name="cosecha_id" readonly="state != 'borrador'" required="state == 'borrador'" options="{'no_create': True}"/>
+                                <field name="unidad_negocio_id" options="{'no_create': True}"/>
                                 <field name="finca_id" readonly="state != 'borrador'"/>
                                 <field name="dueno_id" readonly="state != 'borrador'"/>
                                 <field name="operador_id" readonly="state != 'borrador'"/>
@@ -106,6 +108,7 @@
                     <group>
                         <filter name="group_finca" string="Finca" context="{'group_by': 'finca_id'}"/>
                         <filter name="group_cosecha" string="Cosecha" context="{'group_by': 'cosecha_id'}"/>
+                        <filter name="group_unidad" string="Unidad de negocio" context="{'group_by': 'unidad_negocio_id'}"/>
                         <filter name="group_operador" string="Persona" context="{'group_by': 'operador_id'}"/>
                         <filter name="group_mes" string="Mes" context="{'group_by': 'fecha_hasta:month'}"/>
                     </group>
