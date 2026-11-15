@@ -344,7 +344,46 @@ class OrdenServicio(models.Model):
        required=True,
        tracking=True)
 
+    # Estado que se muestra: el de la orden y, una vez facturada, si la
+    # factura ya se cobró. `state` sigue siendo el que manda en la lógica
+    # (una orden pagada sigue siendo 'facturado').
+    estado = fields.Selection([
+        ('borrador', 'Borrador'),
+        ('en_proceso', 'En Proceso'),
+        ('listo_liquidar', 'Listo para Liquidar'),
+        ('liquidado', 'Liquidado'),
+        ('facturado', 'Facturado'),
+        ('pago_parcial', 'Facturado · pago parcial'),
+        ('pagado', 'Facturado y pagado'),
+        ('anulada', 'Factura anulada'),
+        ('cancelado', 'Cancelado'),
+    ], string='Estado',
+       compute='_compute_estado',
+       store=True,
+       index=True,
+       help='Estado de la orden; cuando está facturada dice además si la '
+            'factura ya se pagó, según los pagos registrados en contabilidad.')
+
     # ==================== CAMPOS COMPUTADOS ====================
+
+    @api.depends('state', 'factura_id.state', 'factura_id.payment_state')
+    def _compute_estado(self):
+        pagos = {
+            'paid': 'pagado',
+            'in_payment': 'pagado',
+            'partial': 'pago_parcial',
+            'reversed': 'anulada',
+        }
+        for record in self:
+            estado = record.state
+            # sudo: quien maneja la báscula no siempre puede leer facturas.
+            factura = record.sudo().factura_id
+            if estado == 'facturado' and factura:
+                if factura.state == 'cancel':
+                    estado = 'anulada'
+                elif factura.state == 'posted':
+                    estado = pagos.get(factura.payment_state, estado)
+            record.estado = estado
 
     def _compute_pesaje_count(self):
         for record in self:
