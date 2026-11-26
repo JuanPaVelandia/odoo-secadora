@@ -1,0 +1,207 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="account_loan_form_view_deudas" model="ir.ui.view">
+        <field name="name">account.loan.form.deudas</field>
+        <field name="model">account.loan</field>
+        <field name="inherit_id" ref="account_loans.account_loan_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='loan_properties']" position="before">
+                <group name="deuda">
+                    <group string="Deuda" name="deuda_datos">
+                        <field name="es_leasing" invisible="1"/>
+                        <field name="tipo_deuda_id" options="{'no_create': True}"/>
+                        <field name="acreedor_id"/>
+                        <field name="numero_obligacion"/>
+                        <field name="linea_credito"/>
+                        <field name="equipo_ids" widget="many2many_tags"
+                               invisible="not es_leasing"
+                               options="{'no_create': True}"/>
+                        <field name="opcion_compra" widget="monetary"
+                               invisible="not es_leasing"/>
+                    </group>
+                    <group string="Condiciones" name="deuda_condiciones">
+                        <field name="tasa_tipo"/>
+                        <field name="tasa_interes"/>
+                        <field name="tasa_referencia"
+                               invisible="tasa_tipo != 'variable'"
+                               placeholder="IBR + 4,5"/>
+                        <field name="garantia"/>
+                    </group>
+                    <group string="Saldo" name="deuda_saldo">
+                        <field name="saldo_capital" widget="monetary"/>
+                        <field name="interes_pendiente" widget="monetary"/>
+                        <field name="proxima_cuota_fecha"/>
+                        <field name="proxima_cuota_valor" widget="monetary"/>
+                    </group>
+                    <group string="Según el banco" name="deuda_banco">
+                        <field name="saldo_banco" widget="monetary"/>
+                        <field name="saldo_banco_fecha"/>
+                        <field name="plan_incompleto"/>
+                    </group>
+                </group>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page string="Notas" name="deuda_notas">
+                    <field name="notas" placeholder="Supuestos, pendientes y aclaraciones de esta deuda"/>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="account_loan_list_view_deudas" model="ir.ui.view">
+        <field name="name">account.loan.list.deudas</field>
+        <field name="model">account.loan</field>
+        <field name="inherit_id" ref="account_loans.account_loan_list_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='name']" position="after">
+                <field name="tipo_deuda_id"/>
+                <field name="acreedor_id"/>
+                <field name="numero_obligacion" optional="hide"/>
+                <field name="equipo_ids" widget="many2many_tags" optional="show"/>
+                <field name="tasa_interes" optional="hide"/>
+                <field name="saldo_capital" sum="Saldo de capital"/>
+                <field name="proxima_cuota_fecha"/>
+                <field name="proxima_cuota_valor" optional="show"/>
+                <field name="saldo_banco" optional="hide" sum="Saldo según el banco"/>
+                <field name="plan_incompleto" optional="show"/>
+                <field name="company_id" groups="base.group_multi_company" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="account_loan_search_view_deudas" model="ir.ui.view">
+        <field name="name">account.loan.search.deudas</field>
+        <field name="model">account.loan</field>
+        <field name="inherit_id" ref="account_loans.account_loan_search_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='asset_group_id']" position="before">
+                <field name="acreedor_id"/>
+                <field name="tipo_deuda_id"/>
+                <field name="numero_obligacion"/>
+                <field name="equipo_ids"/>
+            </xpath>
+            <xpath expr="//filter[@name='closed']" position="after">
+                <separator/>
+                <filter string="Leasing" name="leasing" domain="[('tipo_deuda_id.es_leasing', '=', True)]"/>
+                <filter string="Plan incompleto" name="plan_incompleto" domain="[('plan_incompleto', '=', True)]"/>
+            </xpath>
+            <xpath expr="//filter[@name='group_by_asset_group']" position="before">
+                <filter string="Tipo de deuda" name="group_by_tipo_deuda" context="{'group_by': 'tipo_deuda_id'}"/>
+                <filter string="Acreedor" name="group_by_acreedor" context="{'group_by': 'acreedor_id'}"/>
+                <filter string="Empresa" name="group_by_company" context="{'group_by': 'company_id'}"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Cuotas dentro de la deuda: pagada, seguros y total -->
+    <record id="account_loan_line_list_view_deudas" model="ir.ui.view">
+        <field name="name">account.loan.line.list.deudas</field>
+        <field name="model">account.loan.line</field>
+        <field name="inherit_id" ref="account_loans.account_loan_line_list_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="attributes">
+                <attribute name="decoration-danger">vencida</attribute>
+                <attribute name="decoration-muted">pagada</attribute>
+            </xpath>
+            <xpath expr="//field[@name='payment']" position="after">
+                <field name="otros" sum="Total seguros y otros"/>
+                <field name="total_cuota" sum="Total a pagar"/>
+                <field name="pagada" widget="boolean_toggle"/>
+                <field name="estimada" optional="show"/>
+                <field name="nota" optional="show"/>
+                <field name="vencida" column_invisible="1"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Cuotas por pagar de todas las deudas -->
+    <record id="deuda_cuota_list" model="ir.ui.view">
+        <field name="name">secadora.deuda.cuota.list</field>
+        <field name="model">account.loan.line</field>
+        <field name="priority">50</field>
+        <field name="arch" type="xml">
+            <list create="0" delete="0" editable="bottom"
+                  decoration-danger="vencida" decoration-muted="pagada">
+                <field name="currency_id" column_invisible="1"/>
+                <field name="vencida" column_invisible="1"/>
+                <field name="date" readonly="1"/>
+                <field name="company_id" readonly="1" groups="base.group_multi_company"/>
+                <field name="acreedor_id" readonly="1"/>
+                <field name="loan_id" readonly="1"/>
+                <field name="tipo_deuda_id" readonly="1" optional="show"/>
+                <field name="principal" string="Capital" readonly="1" sum="Capital"/>
+                <field name="interest" string="Interés" readonly="1" sum="Interés"/>
+                <field name="otros" readonly="1" sum="Seguros y otros"/>
+                <field name="total_cuota" sum="Total a pagar"/>
+                <field name="pagada" widget="boolean_toggle"/>
+                <field name="estimada" readonly="1" optional="show"/>
+                <field name="nota" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="deuda_cuota_pivot" model="ir.ui.view">
+        <field name="name">secadora.deuda.cuota.pivot</field>
+        <field name="model">account.loan.line</field>
+        <field name="priority">50</field>
+        <field name="arch" type="xml">
+            <pivot string="Cuotas por pagar">
+                <field name="date" interval="month" type="col"/>
+                <field name="company_id" type="row"/>
+                <field name="acreedor_id" type="row"/>
+                <field name="total_cuota" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="deuda_cuota_search" model="ir.ui.view">
+        <field name="name">secadora.deuda.cuota.search</field>
+        <field name="model">account.loan.line</field>
+        <field name="priority">50</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="loan_id"/>
+                <field name="acreedor_id"/>
+                <field name="tipo_deuda_id"/>
+                <field name="company_id"/>
+                <filter string="Por pagar" name="por_pagar" domain="[('pagada', '=', False)]"/>
+                <filter string="Vencidas" name="vencidas" domain="[('vencida', '=', True)]"/>
+                <filter string="Pagadas" name="pagadas" domain="[('pagada', '=', True)]"/>
+                <separator/>
+                <filter string="Estimadas" name="estimadas" domain="[('estimada', '=', True)]"/>
+                <separator/>
+                <filter string="Fecha" name="fecha" date="date"/>
+                <group>
+                    <filter string="Empresa" name="g_empresa" context="{'group_by': 'company_id'}"/>
+                    <filter string="Acreedor" name="g_acreedor" context="{'group_by': 'acreedor_id'}"/>
+                    <filter string="Deuda" name="g_deuda" context="{'group_by': 'loan_id'}"/>
+                    <filter string="Tipo de deuda" name="g_tipo" context="{'group_by': 'tipo_deuda_id'}"/>
+                    <filter string="Mes" name="g_mes" context="{'group_by': 'date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_deuda_cuotas" model="ir.actions.act_window">
+        <field name="name">Cuotas de deudas</field>
+        <field name="res_model">account.loan.line</field>
+        <field name="search_view_id" ref="deuda_cuota_search"/>
+        <field name="context">{'search_default_por_pagar': 1}</field>
+        <field name="domain">[('loan_state', '!=', 'cancelled')]</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('deuda_cuota_list')}),
+            (0, 0, {'view_mode': 'pivot', 'view_id': ref('deuda_cuota_pivot')}),
+        ]"/>
+    </record>
+
+    <menuitem
+        id="menu_deuda_cuotas"
+        name="Cuotas de deudas"
+        parent="accountant.account_assets_liabilities_menu"
+        action="action_deuda_cuotas"
+        groups="account.group_account_readonly"
+        sequence="63"
+    />
+
+</odoo>

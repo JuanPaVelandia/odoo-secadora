@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_secadora_deuda_tipo_user,secadora.deuda.tipo lectura,model_secadora_deuda_tipo,base.group_user,1,0,0,0
+access_secadora_deuda_tipo_manager,secadora.deuda.tipo contabilidad,model_secadora_deuda_tipo,account.group_account_manager,1,1,1,1

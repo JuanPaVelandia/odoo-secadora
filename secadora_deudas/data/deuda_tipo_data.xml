@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <record id="deuda_tipo_leasing" model="secadora.deuda.tipo">
+            <field name="name">Leasing</field>
+            <field name="sequence">10</field>
+            <field name="es_leasing" eval="True"/>
+        </record>
+        <record id="deuda_tipo_libre_inversion" model="secadora.deuda.tipo">
+            <field name="name">Libre inversión</field>
+            <field name="sequence">20</field>
+        </record>
+        <record id="deuda_tipo_cosecha" model="secadora.deuda.tipo">
+            <field name="name">Crédito de cosecha</field>
+            <field name="sequence">30</field>
+        </record>
+        <record id="deuda_tipo_capital_trabajo" model="secadora.deuda.tipo">
+            <field name="name">Capital de trabajo</field>
+            <field name="sequence">40</field>
+        </record>
+        <record id="deuda_tipo_vehiculo" model="secadora.deuda.tipo">
+            <field name="name">Crédito de vehículo</field>
+            <field name="sequence">50</field>
+        </record>
+        <record id="deuda_tipo_hipotecario" model="secadora.deuda.tipo">
+            <field name="name">Hipotecario</field>
+            <field name="sequence">60</field>
+        </record>
+        <record id="deuda_tipo_tarjeta" model="secadora.deuda.tipo">
+            <field name="name">Tarjeta de crédito</field>
+            <field name="sequence">70</field>
+        </record>
+        <record id="deuda_tipo_particular" model="secadora.deuda.tipo">
+            <field name="name">Préstamo de particular</field>
+            <field name="sequence">80</field>
+        </record>
+        <record id="deuda_tipo_finagro" model="secadora.deuda.tipo">
+            <field name="name">Finagro</field>
+            <field name="sequence">90</field>
+        </record>
+        <record id="deuda_tipo_tesoreria" model="secadora.deuda.tipo">
+            <field name="name">Crédito de tesorería</field>
+            <field name="sequence">100</field>
+        </record>
+        <record id="deuda_tipo_comercial" model="secadora.deuda.tipo">
+            <field name="name">Crédito comercial</field>
+            <field name="sequence">110</field>
+        </record>
+        <record id="deuda_tipo_rotativo" model="secadora.deuda.tipo">
+            <field name="name">Crédito rotativo</field>
+            <field name="sequence">120</field>
+        </record>
+        <record id="deuda_tipo_leasing_habitacional" model="secadora.deuda.tipo">
+            <field name="name">Leasing habitacional</field>
+            <field name="sequence">130</field>
+            <field name="es_leasing" eval="True"/>
+        </record>
+
+    </data>
+</odoo>
