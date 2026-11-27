@@ -84,6 +84,7 @@ for d in datos['deudas']:
     }
     loan = Loan.with_context(active_test=False).search(
         [('company_id', '=', empresa.id), ('numero_obligacion', '=', d['numero'])])
+    vals['active'] = True
     if len(loan) > 1:
         errores.append('%s: hay %d deudas con ese número' % (etiqueta, len(loan)))
         continue
@@ -100,7 +101,19 @@ for d in datos['deudas']:
         creadas += 1
     env['account.loan.line'].create([dict(c, loan_id=loan.id) for c in cuotas])
 
+# Deudas que ya no van en esa empresa (por ejemplo, las que se repartieron
+# entre otras): se archivan, no se borran.
+archivadas = 0
+for a in datos.get('archivar', []):
+    empresa = buscar_empresa(a['empresa'])
+    vieja = empresa and Loan.search([('company_id', '=', empresa.id), ('numero_obligacion', '=', a['numero'])])
+    if vieja and all(v.state == 'draft' for v in vieja):
+        vieja.write({'active': False})
+        archivadas += len(vieja)
+        print('  ARCHIVADA: %s %s' % (a['empresa'], a['numero']))
+
 env.flush_all()
+print('\nDeudas archivadas: %d' % archivadas)
 print('\nDeudas creadas: %d, actualizadas: %d, omitidas: %d' % (creadas, actualizadas, omitidas))
 for grupo in Loan._read_group([('numero_obligacion', '!=', False)], ['company_id'],
                               ['__count', 'saldo_capital:sum', 'saldo_banco:sum']):
