@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Proyección -->
+    <record id="flujo_caja_form" model="ir.ui.view">
+        <field name="name">secadora.flujo.caja.form</field>
+        <field name="model">secadora.flujo.caja</field>
+        <field name="arch" type="xml">
+            <form string="Flujo de caja proyectado" create="0" delete="0">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="company_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                            <field name="periodicidad" widget="radio" options="{'horizontal': true}"/>
+                        </group>
+                        <group>
+                            <field name="periodos"/>
+                            <field name="incluir_vencido"/>
+                        </group>
+                    </group>
+                    <div class="mb-3">
+                        <button name="action_detalle" type="object" string="Ver el detalle" class="btn-secondary"/>
+                    </div>
+                    <field name="html" nolabel="1" readonly="1" colspan="2"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_flujo_caja" model="ir.actions.act_window">
+        <field name="name">Flujo de caja proyectado</field>
+        <field name="res_model">secadora.flujo.caja</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+    </record>
+
+    <!-- Detalle -->
+    <record id="flujo_caja_linea_list" model="ir.ui.view">
+        <field name="name">secadora.flujo.caja.linea.list</field>
+        <field name="model">secadora.flujo.caja.linea</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0" decoration-danger="vencido">
+                <field name="currency_id" column_invisible="1"/>
+                <field name="vencido" column_invisible="1"/>
+                <field name="fecha"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="tipo"/>
+                <field name="partner_id"/>
+                <field name="name"/>
+                <field name="move_id" optional="hide"/>
+                <field name="loan_id" optional="hide"/>
+                <field name="monto" sum="Neto"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="flujo_caja_linea_pivot" model="ir.ui.view">
+        <field name="name">secadora.flujo.caja.linea.pivot</field>
+        <field name="model">secadora.flujo.caja.linea</field>
+        <field name="arch" type="xml">
+            <pivot string="Flujo de caja proyectado">
+                <field name="fecha" interval="month" type="col"/>
+                <field name="tipo" type="row"/>
+                <field name="monto" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="flujo_caja_linea_graph" model="ir.ui.view">
+        <field name="name">secadora.flujo.caja.linea.graph</field>
+        <field name="model">secadora.flujo.caja.linea</field>
+        <field name="arch" type="xml">
+            <graph string="Flujo de caja proyectado" type="bar" stacked="1">
+                <field name="fecha" interval="month"/>
+                <field name="tipo"/>
+                <field name="monto" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="flujo_caja_linea_search" model="ir.ui.view">
+        <field name="name">secadora.flujo.caja.linea.search</field>
+        <field name="model">secadora.flujo.caja.linea</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="company_id"/>
+                <filter string="Por vencer" name="por_vencer" domain="[('vencido', '=', False)]"/>
+                <filter string="Vencido" name="vencido" domain="[('vencido', '=', True)]"/>
+                <separator/>
+                <filter string="Entradas" name="entradas" domain="[('monto', '&gt;', 0)]"/>
+                <filter string="Salidas" name="salidas" domain="[('monto', '&lt;', 0)]"/>
+                <separator/>
+                <filter string="Por cobrar" name="cobrar" domain="[('tipo', '=', 'cobrar')]"/>
+                <filter string="Por pagar" name="pagar" domain="[('tipo', '=', 'pagar')]"/>
+                <filter string="Deudas" name="deudas" domain="[('tipo', 'in', ('deuda_capital', 'deuda_interes', 'deuda_otros'))]"/>
+                <filter string="Previstos a mano" name="manuales" domain="[('tipo', 'in', ('manual_ingreso', 'manual_egreso'))]"/>
+                <separator/>
+                <filter string="Fecha" name="fecha" date="fecha"/>
+                <group>
+                    <filter string="Empresa" name="g_empresa" context="{'group_by': 'company_id'}"/>
+                    <filter string="Tipo" name="g_tipo" context="{'group_by': 'tipo'}"/>
+                    <filter string="Tercero" name="g_tercero" context="{'group_by': 'partner_id'}"/>
+                    <filter string="Semana" name="g_semana" context="{'group_by': 'fecha:week'}"/>
+                    <filter string="Mes" name="g_mes" context="{'group_by': 'fecha:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_flujo_caja_linea" model="ir.actions.act_window">
+        <field name="name">Detalle del flujo de caja</field>
+        <field name="res_model">secadora.flujo.caja.linea</field>
+        <field name="view_mode">pivot,list,graph</field>
+        <field name="search_view_id" ref="flujo_caja_linea_search"/>
+        <field name="context">{'search_default_por_vencer': 1}</field>
+    </record>
+
+    <!-- Movimientos previstos -->
+    <record id="flujo_caja_manual_list" model="ir.ui.view">
+        <field name="name">secadora.flujo.caja.manual.list</field>
+        <field name="model">secadora.flujo.caja.manual</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="currency_id" column_invisible="1"/>
+                <field name="fecha"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="tipo"/>
+                <field name="name"/>
+                <field name="partner_id" optional="show"/>
+                <field name="monto" sum="Total"/>
+                <field name="repetir"/>
+                <field name="hasta" invisible="repetir == 'no'"/>
+                <field name="nota" optional="show"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_flujo_caja_manual" model="ir.actions.act_window">
+        <field name="name">Movimientos previstos</field>
+        <field name="res_model">secadora.flujo.caja.manual</field>
+        <field name="view_mode">list</field>
+        <field name="context">{'active_test': False}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Agregue lo que no está en facturas ni en deudas</p>
+            <p>Nómina, arriendos, ventas de cosecha esperadas, impuestos. Pueden repetirse cada semana, cada 15 días o cada mes.</p>
+        </field>
+    </record>
+
+    <!-- Saldos reales -->
+    <record id="flujo_caja_saldo_list" model="ir.ui.view">
+        <field name="name">secadora.flujo.caja.saldo.list</field>
+        <field name="model">secadora.flujo.caja.saldo</field>
+        <field name="arch" type="xml">
+            <list editable="top">
+                <field name="currency_id" column_invisible="1"/>
+                <field name="fecha"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="journal_id" options="{'no_create': True}"/>
+                <field name="saldo"/>
+                <field name="nota"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_flujo_caja_saldo" model="ir.actions.act_window">
+        <field name="name">Saldos reales de bancos</field>
+        <field name="res_model">secadora.flujo.caja.saldo</field>
+        <field name="view_mode">list</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Digite el saldo real de cada banco</p>
+            <p>Mientras un banco tenga aquí un saldo, el flujo de caja usa el más reciente en vez del saldo de la contabilidad.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_flujo_caja_root" name="Flujo de caja"
+              parent="account.menu_finance_reports" sequence="5"
+              groups="account.group_account_readonly"/>
+    <menuitem id="menu_flujo_caja" name="Proyección"
+              parent="menu_flujo_caja_root" action="action_flujo_caja" sequence="10"/>
+    <menuitem id="menu_flujo_caja_linea" name="Detalle"
+              parent="menu_flujo_caja_root" action="action_flujo_caja_linea" sequence="20"/>
+    <menuitem id="menu_flujo_caja_manual" name="Movimientos previstos"
+              parent="menu_flujo_caja_root" action="action_flujo_caja_manual" sequence="30"/>
+    <menuitem id="menu_flujo_caja_saldo" name="Saldos reales de bancos"
+              parent="menu_flujo_caja_root" action="action_flujo_caja_saldo" sequence="40"/>
+
+</odoo>

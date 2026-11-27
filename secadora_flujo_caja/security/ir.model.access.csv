@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_flujo_caja_linea,flujo caja linea,model_secadora_flujo_caja_linea,account.group_account_readonly,1,0,0,0
+access_flujo_caja,flujo caja,model_secadora_flujo_caja,account.group_account_readonly,1,1,1,1
+access_flujo_caja_manual_ro,flujo caja manual lectura,model_secadora_flujo_caja_manual,account.group_account_readonly,1,0,0,0
+access_flujo_caja_manual,flujo caja manual,model_secadora_flujo_caja_manual,account.group_account_user,1,1,1,1
+access_flujo_caja_saldo_ro,flujo caja saldo lectura,model_secadora_flujo_caja_saldo,account.group_account_readonly,1,0,0,0
+access_flujo_caja_saldo,flujo caja saldo,model_secadora_flujo_caja_saldo,account.group_account_user,1,1,1,1

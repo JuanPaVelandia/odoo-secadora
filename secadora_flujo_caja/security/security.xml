@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="0">
+        <record id="flujo_caja_linea_company_rule" model="ir.rule">
+            <field name="name">Flujo de caja: movimientos, multi-compañía</field>
+            <field name="model_id" ref="model_secadora_flujo_caja_linea"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="flujo_caja_manual_company_rule" model="ir.rule">
+            <field name="name">Flujo de caja: previstos, multi-compañía</field>
+            <field name="model_id" ref="model_secadora_flujo_caja_manual"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="flujo_caja_saldo_company_rule" model="ir.rule">
+            <field name="name">Flujo de caja: saldos reales, multi-compañía</field>
+            <field name="model_id" ref="model_secadora_flujo_caja_saldo"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+    </data>
+</odoo>
