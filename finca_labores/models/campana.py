@@ -88,18 +88,16 @@ class FincaCampana(models.Model):
 
     # --- Cosecha (plan analítico) ------------------------------------------
 
+    # La regla vive en secadora_maestros; estos nombres se conservan porque
+    # los usan los dominios de cosecha_id de labores, jornales y combustible.
+
     @api.model
     def _plan_cosecha(self):
-        plan = self.env.ref('paramo_agro_costing.plan_cosecha', raise_if_not_found=False)
-        if not plan:
-            plan = self.env['account.analytic.plan'].sudo().search(
-                [('name', '=ilike', 'cosecha')], limit=1)
-        return plan
+        return self.env['account.analytic.account']._secadora_plan_cosecha()
 
     @api.model
     def _dominio_cosecha(self):
-        plan = self._plan_cosecha()
-        return [('plan_id', '=', plan.id)] if plan else [('id', '=', 0)]
+        return self.env['account.analytic.account']._secadora_dominio_cosecha()
 
     @api.model
     def _cosecha_sugerida(self, model, domain):

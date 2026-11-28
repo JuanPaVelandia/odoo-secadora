@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <!-- Abre las cuentas del plan Cosecha. Es acción de servidor porque el
+             plan lo crea otro módulo y aquí solo se conoce al ejecutar. -->
+        <record id="action_secadora_cosechas" model="ir.actions.server">
+            <field name="name">Cosechas</field>
+            <field name="model_id" ref="analytic.model_account_analytic_account"/>
+            <field name="state">code</field>
+            <field name="code">action = model._secadora_action_cosechas()</field>
+        </record>
+
+        <menuitem id="menu_maestros_root"
+                  name="Maestros"
+                  web_icon="secadora_maestros,static/description/icon.png"
+                  sequence="9"/>
+
+        <menuitem id="menu_maestros_fincas"
+                  name="Fincas"
+                  parent="menu_maestros_root"
+                  sequence="10"/>
+        <menuitem id="menu_maestros_fincas_duenos"
+                  name="Fincas y dueños"
+                  parent="menu_maestros_fincas"
+                  action="action_finca_fincas"
+                  sequence="10"/>
+        <menuitem id="menu_maestros_sociedades"
+                  name="Sociedades"
+                  parent="menu_maestros_fincas"
+                  action="action_partner_sociedad_finca"
+                  sequence="20"/>
+
+        <menuitem id="menu_maestros_lotes_root"
+                  name="Lotes"
+                  parent="menu_maestros_root"
+                  sequence="20"/>
+        <menuitem id="menu_maestros_lotes"
+                  name="Lotes"
+                  parent="menu_maestros_lotes_root"
+                  action="action_secadora_lote"
+                  sequence="10"/>
+        <menuitem id="menu_maestros_siembras"
+                  name="Siembras por cosecha"
+                  parent="menu_maestros_lotes_root"
+                  action="action_secadora_lote_siembra"
+                  sequence="20"/>
+        <menuitem id="menu_maestros_preparar_cosecha"
+                  name="Preparar cosecha"
+                  parent="menu_maestros_lotes_root"
+                  action="action_secadora_preparar_cosecha"
+                  groups="group_maestros_admin"
+                  sequence="30"/>
+
+        <menuitem id="menu_maestros_cosechas"
+                  name="Cosechas"
+                  parent="menu_maestros_root"
+                  action="action_secadora_cosechas"
+                  sequence="30"/>
+
+        <menuitem id="menu_maestros_lugares_root"
+                  name="Bodegas y lugares"
+                  parent="menu_maestros_root"
+                  sequence="40"/>
+        <menuitem id="menu_maestros_bodegas"
+                  name="Bodegas"
+                  parent="menu_maestros_lugares_root"
+                  action="action_secadora_bodega"
+                  sequence="10"/>
+        <menuitem id="menu_maestros_lugares"
+                  name="Todos los lugares"
+                  parent="menu_maestros_lugares_root"
+                  action="action_secadora_lugar"
+                  sequence="20"/>
+
+    </data>
+</odoo>

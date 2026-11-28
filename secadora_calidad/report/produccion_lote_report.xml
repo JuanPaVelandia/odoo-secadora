@@ -69,6 +69,7 @@
                                             <div style="font-size: 9px; letter-spacing: 1px; color: #555;"><strong>FINCA / LOTE</strong></div>
                                             <div style="font-size: 20px; line-height: 1.2; margin-top: 2px;">
                                                 <strong><t t-esc="g['finca'].name"/> — Lote <t t-esc="g['lote'].name or 'Sin lote'"/></strong>
+                                                <t t-if="g['cosecha']"><span style="font-size: 13px; color: #555;"> · <t t-esc="g['cosecha'].name"/></span></t>
                                                 <t t-if="g['hectareas']"><span style="font-size: 13px; color: #555;"> · <t t-esc="'%g' % g['hectareas']"/> ha</span></t>
                                             </div>
                                             <div style="font-size: 11px; margin-top: 4px;">

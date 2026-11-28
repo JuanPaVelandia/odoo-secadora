@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <record id="view_secadora_lote_siembra_list_variedad" model="ir.ui.view">
+            <field name="name">secadora.lote.siembra.list.variedad</field>
+            <field name="model">secadora.lote.siembra</field>
+            <field name="inherit_id" ref="secadora_maestros.view_secadora_lote_siembra_list"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='hectareas_referencia']" position="after">
+                    <field name="variedad_id" optional="show" options="{'no_create': True}"/>
+                </xpath>
+            </field>
+        </record>
+
+        <record id="view_secadora_lote_form_variedad" model="ir.ui.view">
+            <field name="name">secadora.lote.form.variedad</field>
+            <field name="model">secadora.lote</field>
+            <field name="inherit_id" ref="secadora_maestros.view_secadora_lote_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='siembra_ids']/list/field[@name='hectareas']" position="after">
+                    <field name="variedad_id" optional="show" options="{'no_create': True}"/>
+                </xpath>
+            </field>
+        </record>
+
+        <!-- Las variedades también son un maestro: se ven junto a los lotes. -->
+        <menuitem id="menu_maestros_variedades"
+                  name="Variedades de arroz"
+                  parent="secadora_maestros.menu_maestros_lotes_root"
+                  action="action_secadora_variedad_arroz"
+                  sequence="40"/>
+
+    </data>
+</odoo>

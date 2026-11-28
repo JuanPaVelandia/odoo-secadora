@@ -101,6 +101,10 @@
                                        invisible="carga_mixta"
                                        context="{'default_finca_id': origen_id}"
                                        options="{'no_create': False, 'no_open': True}"/>
+                                <field name="cosecha_id"
+                                       readonly="bloqueado"
+                                       invisible="not lote_id and not carga_mixta"
+                                       options="{'no_create': True, 'no_open': True}"/>
                                 <field name="destino_id" readonly="bloqueado"/>
                             </group>
 

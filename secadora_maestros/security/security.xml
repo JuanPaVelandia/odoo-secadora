@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="0">
+
+        <record id="module_category_maestros" model="ir.module.category">
+            <field name="name">Maestros</field>
+            <field name="description">Fincas, dueños, sociedades, bodegas, lotes y siembras</field>
+            <field name="sequence">19</field>
+        </record>
+
+        <!-- Privilegio propio: en v19 cada privilegio es un desplegable de una
+             sola opción, y compartirlo con otro módulo borra los otros roles. -->
+        <record id="res_groups_privilege_maestros" model="res.groups.privilege">
+            <field name="name">Maestros</field>
+            <field name="category_id" ref="module_category_maestros"/>
+        </record>
+
+        <!-- Crea y corrige los catálogos. Los administradores de Báscula y de
+             Labores lo traen implícito (lo declaran esos módulos). -->
+        <record id="group_maestros_admin" model="res.groups">
+            <field name="name">Administrador Maestros</field>
+            <field name="privilege_id" ref="res_groups_privilege_maestros"/>
+            <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+            <field name="user_ids" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+        </record>
+
+        <!-- Lugar: sin restricción (catálogo compartido, company_id es informativo) -->
+        <record id="lugar_company_rule" model="ir.rule">
+            <field name="name">Lugar: Multi-Company</field>
+            <field name="model_id" ref="model_secadora_lugar"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+
+    </data>
+</odoo>

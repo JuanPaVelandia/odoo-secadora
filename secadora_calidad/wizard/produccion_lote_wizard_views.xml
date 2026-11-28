@@ -12,6 +12,8 @@
                             <field name="finca_id" options="{'no_create': True}"/>
                             <field name="lote_ids" widget="many2many_tags"
                                    options="{'no_create': True}"/>
+                            <field name="cosecha_ids" widget="many2many_tags"
+                                   options="{'no_create': True}"/>
                             <field name="company_id" options="{'no_create': True}"/>
                         </group>
                         <group>

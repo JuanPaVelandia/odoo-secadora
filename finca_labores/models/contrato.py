@@ -146,7 +146,9 @@ class FincaContrato(models.Model):
         string='Hectáreas de la finca',
         digits=(12, 2),
         compute='_compute_hectareas_finca',
-        help='Suma de las hectáreas de los lotes activos de la finca.',
+        help='Suma de las hectáreas sembradas de los lotes activos de la finca '
+             'en la cosecha de la labor (o su área de referencia si no hay '
+             'siembra registrada).',
     )
     diferencia_hectareas = fields.Float(
         string='Diferencia',
@@ -201,12 +203,13 @@ class FincaContrato(models.Model):
             rec.cantidad_operadores = len(tramos.operador_ids)
             rec.tramos_descuadrados = len(tramos.filtered(lambda t: not t.cuadra))
 
-    @api.depends('finca_id', 'unidad', 'total_cantidad')
+    @api.depends('finca_id', 'unidad', 'total_cantidad', 'cosecha_id')
     def _compute_hectareas_finca(self):
         for rec in self:
             if rec.unidad == 'ha' and rec.finca_id:
                 lotes = self.env['secadora.lote'].search([('finca_id', '=', rec.finca_id.id)])
-                rec.hectareas_finca = sum(lotes.mapped('hectareas'))
+                rec.hectareas_finca = sum(
+                    lote._hectareas_en(rec.cosecha_id) for lote in lotes)
                 rec.diferencia_hectareas = rec.total_cantidad - rec.hectareas_finca
             else:
                 rec.hectareas_finca = 0.0
@@ -418,14 +421,19 @@ class FincaContratoTramo(models.Model):
     excede_lote = fields.Boolean(
         string='Supera el lote',
         compute='_compute_excede_lote',
-        help='Los tramos de este lote en la labor suman más hectáreas que el lote.',
+        help='Los tramos de este lote en la labor suman más hectáreas que las '
+             'sembradas en el lote en esa cosecha.',
     )
 
+    # La cosecha no va en el depends a propósito: cambiarla en la labor no
+    # debe pisar las cantidades que ya se digitaron.
     @api.depends('lote_id', 'contrato_id.unidad')
     def _compute_cantidad(self):
         for rec in self:
-            if rec.contrato_id.unidad == 'ha' and rec.lote_id.hectareas:
-                rec.cantidad = rec.lote_id.hectareas
+            hectareas = (rec.lote_id._hectareas_en(rec.contrato_id.cosecha_id)
+                         if rec.lote_id and rec.contrato_id.unidad == 'ha' else 0.0)
+            if hectareas:
+                rec.cantidad = hectareas
             else:
                 rec.cantidad = rec.cantidad or 0.0
 
@@ -499,14 +507,17 @@ class FincaContratoTramo(models.Model):
                 + filas
                 + Markup('<tr><th>Total</th><th class="text-end">%s</th></tr></table>') % _fmt(sum(valores.values())))
 
-    @api.depends('lote_id', 'cantidad', 'contrato_id.tramo_ids.cantidad', 'contrato_id.unidad')
+    @api.depends('lote_id', 'cantidad', 'contrato_id.tramo_ids.cantidad', 'contrato_id.unidad',
+                 'contrato_id.cosecha_id')
     def _compute_excede_lote(self):
         for rec in self:
-            if rec.contrato_id.unidad != 'ha' or not rec.lote_id.hectareas:
+            hectareas = (rec.lote_id._hectareas_en(rec.contrato_id.cosecha_id)
+                         if rec.lote_id and rec.contrato_id.unidad == 'ha' else 0.0)
+            if not hectareas:
                 rec.excede_lote = False
                 continue
             mismo_lote = rec.contrato_id.tramo_ids.filtered(lambda t: t.lote_id == rec.lote_id)
-            rec.excede_lote = sum(mismo_lote.mapped('cantidad')) > rec.lote_id.hectareas + 0.001
+            rec.excede_lote = sum(mismo_lote.mapped('cantidad')) > hectareas + 0.001
 
     @api.depends('lote_id', 'detalle', 'cantidad')
     def _compute_display_name(self):

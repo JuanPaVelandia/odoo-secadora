@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Báscula Secadora La Gran Colombia',
-    'version': '19.0.2.30.0',
+    'version': '19.0.2.31.0',
     'category': 'Operations',
     'summary': 'Módulo de pesaje para secadora de arroz',
     'description': """
@@ -18,7 +18,7 @@
     """,
     'author': 'Secadora La Gran Colombia S.A.S',
     'website': '',
-    'depends': ['base', 'contacts', 'product', 'account', 'mail'],
+    'depends': ['secadora_maestros', 'base', 'contacts', 'product', 'account', 'mail'],
     'data': [
         'data/analytic_plan_data.xml',
         'data/transportadora_category_data.xml',
@@ -37,8 +37,7 @@
         'views/conductor_views.xml',
         'views/transportadora_views.xml',
         'views/variedad_arroz_views.xml',
-        'views/lugar_views.xml',
-        'views/lote_views.xml',
+        'views/lote_siembra_views.xml',
         'views/tipo_operacion_views.xml',
         'views/servicio_regla_views.xml',
         'views/orden_servicio_views.xml',

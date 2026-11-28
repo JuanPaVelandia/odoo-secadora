@@ -104,29 +104,7 @@
                   action="action_secadora_transportadora"
                   sequence="30"/>
 
-        <menuitem id="menu_bascula_variedades"
-                  name="Variedades de Arroz"
-                  parent="menu_bascula_configuracion"
-                  action="action_secadora_variedad_arroz"
-                  sequence="40"/>
-
-        <menuitem id="menu_bascula_bodegas"
-                  name="Bodegas"
-                  parent="menu_bascula_configuracion"
-                  action="action_secadora_bodega"
-                  sequence="45"/>
-
-        <menuitem id="menu_bascula_lugares"
-                  name="Lugares (Origen/Destino)"
-                  parent="menu_bascula_configuracion"
-                  action="action_secadora_lugar"
-                  sequence="50"/>
-
-        <menuitem id="menu_bascula_lotes"
-                  name="Lotes de Finca"
-                  parent="menu_bascula_configuracion"
-                  action="action_secadora_lote"
-                  sequence="55"/>
+        <!-- Bodegas, lugares y lotes se administran en la app Maestros. -->
 
         <menuitem id="menu_bascula_tipos_operacion"
                   name="Tipos de Operación"

@@ -26,7 +26,7 @@
         <record id="group_bascula_admin" model="res.groups">
             <field name="name">Administrador Báscula</field>
             <field name="privilege_id" ref="res_groups_privilege_bascula"/>
-            <field name="implied_ids" eval="[(4, ref('group_basculero'))]"/>
+            <field name="implied_ids" eval="[(4, ref('group_basculero')), (4, ref('secadora_maestros.group_maestros_admin'))]"/>
             <field name="user_ids" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
         </record>
 
@@ -101,13 +101,6 @@
             <field name="domain_force">
                 ['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]
             </field>
-        </record>
-
-        <!-- Lugar: Sin restricción (catálogo compartido, company_id es informativo) -->
-        <record id="lugar_company_rule" model="ir.rule">
-            <field name="name">Lugar: Multi-Company</field>
-            <field name="model_id" ref="model_secadora_lugar"/>
-            <field name="domain_force">[(1, '=', 1)]</field>
         </record>
 
     </data>

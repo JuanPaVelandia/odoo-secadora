@@ -186,6 +186,19 @@ class SecadoraPesaje(models.Model):
         domain="[('finca_id', '=', origen_id)]",
         help='Lote de la finca de origen. Para cargas de varios lotes, marcar "Carga Mixta".',
     )
+    cosecha_id = fields.Many2one(
+        'account.analytic.account',
+        string='Cosecha',
+        compute='_compute_cosecha_id',
+        store=True,
+        readonly=False,
+        index=True,
+        domain=lambda self: self.env['account.analytic.account']._secadora_dominio_cosecha(),
+        help='Cosecha a la que pertenece el arroz que viene de una finca. Se '
+             'propone por la fecha (julio a diciembre: secano del año; enero a '
+             'junio: riego del año anterior) y se puede corregir. Con el lote '
+             'define las hectáreas sembradas para el rendimiento.',
+    )
     carga_mixta = fields.Boolean(
         string='Carga Mixta',
         help='Marcar cuando la mula trae arroz de varios lotes/fincas. '
@@ -354,6 +367,18 @@ class SecadoraPesaje(models.Model):
     )
     plazo = fields.Char(string='Plazo')
     observaciones = fields.Text(string='Observaciones', help='Notas internas adicionales del proceso de pesaje.')
+
+    @api.depends('fecha', 'origen_id')
+    def _compute_cosecha_id(self):
+        Cuenta = self.env['account.analytic.account']
+        por_nombre = None
+        for rec in self:
+            if rec.origen_id.tipo != 'finca' or not rec.fecha:
+                rec.cosecha_id = False
+                continue
+            if por_nombre is None:
+                por_nombre = Cuenta._secadora_cosechas_por_nombre()
+            rec.cosecha_id = Cuenta._secadora_cosecha_por_fecha(rec.fecha, por_nombre)
 
     @api.model_create_multi
     def create(self, vals_list):

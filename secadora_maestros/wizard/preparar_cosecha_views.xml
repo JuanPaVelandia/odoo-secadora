@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <record id="view_secadora_preparar_cosecha_form" model="ir.ui.view">
+            <field name="name">secadora.preparar.cosecha.form</field>
+            <field name="model">secadora.preparar.cosecha</field>
+            <field name="arch" type="xml">
+                <form string="Preparar cosecha">
+                    <group>
+                        <field name="cosecha_id" options="{'no_create': True}"/>
+                        <field name="cosecha_origen_id" options="{'no_create': True}"/>
+                        <field name="finca_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                    </group>
+                    <p class="text-muted">
+                        Crea la siembra de cada lote en la cosecha escogida, con las mismas
+                        hectáreas de la cosecha de origen. Los lotes que ya la tienen no se
+                        tocan. Después se abre la lista para corregir los que cambiaron.
+                    </p>
+                    <footer>
+                        <button name="action_preparar" type="object" string="Preparar" class="btn-primary"/>
+                        <button string="Cancelar" class="btn-secondary" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record id="action_secadora_preparar_cosecha" model="ir.actions.act_window">
+            <field name="name">Preparar cosecha</field>
+            <field name="res_model">secadora.preparar.cosecha</field>
+            <field name="view_mode">form</field>
+            <field name="target">new</field>
+        </record>
+
+    </data>
+</odoo>

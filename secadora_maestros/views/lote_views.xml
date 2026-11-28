@@ -10,7 +10,7 @@
                 <list string="Lotes">
                     <field name="name"/>
                     <field name="finca_id"/>
-                    <field name="hectareas" optional="show"/>
+                    <field name="hectareas" optional="show" sum="Total"/>
                 </list>
             </field>
         </record>
@@ -32,9 +32,26 @@
                                 <field name="active"/>
                             </group>
                         </group>
-                        <group>
-                            <field name="notes" placeholder="Notas adicionales..."/>
-                        </group>
+                        <notebook>
+                            <page string="Siembras por cosecha" name="siembras">
+                                <field name="siembra_ids">
+                                    <list editable="bottom">
+                                        <field name="cosecha_id" options="{'no_create': True}"/>
+                                        <field name="hectareas"/>
+                                        <field name="fecha_siembra" optional="show"/>
+                                        <field name="notes" optional="show"/>
+                                    </list>
+                                </field>
+                                <p class="text-muted small">
+                                    El lote es el mismo todos los años; aquí va lo que se sembró en
+                                    cada cosecha. Los rendimientos por hectárea usan estas áreas y,
+                                    donde no hay siembra registrada, el área de referencia.
+                                </p>
+                            </page>
+                            <page string="Notas" name="notas">
+                                <field name="notes" placeholder="Notas adicionales..."/>
+                            </page>
+                        </notebook>
                     </sheet>
                 </form>
             </field>
@@ -68,7 +85,7 @@
                     Crear un nuevo lote
                 </p>
                 <p>
-                    Registre los lotes de cada finca para el reporte de producción.
+                    Registre los lotes de cada finca. El área sembrada de cada cosecha va en la pestaña Siembras.
                 </p>
             </field>
         </record>

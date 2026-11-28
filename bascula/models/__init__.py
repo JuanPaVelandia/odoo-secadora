@@ -5,8 +5,7 @@ from . import vehiculo
 from . import conductor
 from . import transportadora
 from . import variedad_arroz
-from . import lugar
-from . import lote
+from . import lote_siembra
 from . import tipo_operacion
 from . import pesaje
 from . import pesaje_distribucion

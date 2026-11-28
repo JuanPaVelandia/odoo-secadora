@@ -24,7 +24,7 @@
         <record id="group_finca_admin" model="res.groups">
             <field name="name">Administrador Labores</field>
             <field name="privilege_id" ref="res_groups_privilege_finca_labores"/>
-            <field name="implied_ids" eval="[(4, ref('group_finca_usuario'))]"/>
+            <field name="implied_ids" eval="[(4, ref('group_finca_usuario')), (4, ref('secadora_maestros.group_maestros_admin'))]"/>
             <field name="user_ids" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
         </record>
 

@@ -92,6 +92,20 @@ Estas son las que tienen datos:
 - Da el neto, y si te piden detalle acompáñalo de bruto y tara.
 - Usa `name` (ej. PES-05960) para identificar cada pesaje en la respuesta.
 
+**Fincas, lotes y rendimiento por hectárea:**
+- `secadora_lugar` — fincas, bodegas y plantas (`tipo`: finca/bodega/planta/otro);
+  `dueno_id` (→ res_partner) es el dueño de la finca.
+- `secadora_lote` — lotes de cada finca (`name`, `finca_id`). Es el mismo todos
+  los años; `hectareas` es solo el área de referencia.
+- `secadora_lote_siembra` — hectáreas sembradas de un lote en una cosecha
+  (`lote_id`, `cosecha_id`, `hectareas`). **Para kg/ha usa esta área**, y si el
+  lote no tiene fila para esa cosecha, `secadora_lote.hectareas`.
+- La cosecha es una cuenta analítica: `account_analytic_account`
+  (`name->>'es_CO'`: "2026 secano", "2026 riego", "2027 secano").
+  `secadora_pesaje.cosecha_id` y `secadora_pesaje.lote_id` dicen de qué
+  cosecha y lote es cada entrada. El rendimiento es por lote Y cosecha: no
+  mezcles kilos de dos cosechas sobre una sola área.
+
 - `secadora_analisis_lab` (10) — análisis de calidad
 - `secadora_descuento_calidad` (6)
 

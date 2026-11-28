@@ -74,6 +74,7 @@
                     <group>
                         <filter string="Finca" name="group_finca" context="{'group_by': 'finca_id'}"/>
                         <filter string="Lote" name="group_lote" context="{'group_by': 'lote_id'}"/>
+                        <filter string="Cosecha" name="group_cosecha" context="{'group_by': 'cosecha_id'}"/>
                         <filter string="Tercero" name="group_tercero" context="{'group_by': 'tercero_id'}"/>
                         <filter string="Variedad" name="group_variedad" context="{'group_by': 'variedad_id'}"/>
                         <filter string="Mes" name="group_mes" context="{'group_by': 'fecha:month'}"/>

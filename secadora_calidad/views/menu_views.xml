@@ -32,12 +32,12 @@
                   sequence="75"
                   groups="secadora_calidad.group_calidad_admin"/>
 
-        <!-- Menú: Sitios de Muestra (en Configuración) -->
+        <!-- Silos, tolvas y demás sitios de la planta: con los otros lugares, en Maestros -->
         <menuitem id="menu_bascula_sitio_muestra"
-                  name="Sitios de Muestra"
-                  parent="bascula.menu_bascula_configuracion"
+                  name="Silos y sitios de la planta"
+                  parent="secadora_maestros.menu_maestros_lugares_root"
                   action="action_sitio_muestra"
-                  sequence="76"
+                  sequence="30"
                   groups="secadora_calidad.group_calidad_admin"/>
 
     </data>

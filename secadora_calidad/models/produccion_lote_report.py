@@ -18,7 +18,10 @@ RECALCULADAS = set(RAZONES) | {'hectareas'}
 
 
 class ProduccionLoteReport(models.Model):
-    """Vista SQL de producción (entradas) por Finca y Lote.
+    """Vista SQL de producción (entradas) por Finca, Lote y Cosecha.
+
+    El lote es el mismo todos los años, pero cada cosecha se siembra un área
+    distinta (secadora.lote.siembra): el rendimiento es por lote y cosecha.
 
     Una fila por (pesaje de entrada completado, finca, lote):
     - Pesaje sin líneas de distribución: una fila con su origen/lote y peso neto.
@@ -38,6 +41,7 @@ class ProduccionLoteReport(models.Model):
     fecha = fields.Date(string='Fecha', readonly=True)
     finca_id = fields.Many2one('secadora.lugar', string='Finca', readonly=True)
     lote_id = fields.Many2one('secadora.lote', string='Lote', readonly=True)
+    cosecha_id = fields.Many2one('account.analytic.account', string='Cosecha', readonly=True)
     tercero_id = fields.Many2one('res.partner', string='Tercero', readonly=True)
     variedad_id = fields.Many2one('secadora.variedad.arroz', string='Variedad', readonly=True)
     company_id = fields.Many2one('res.company', string='Empresa', readonly=True)
@@ -47,9 +51,12 @@ class ProduccionLoteReport(models.Model):
     peso_kg = fields.Float(string='Peso (kg)', readonly=True, digits=(12, 2), aggregator='sum')
     hectareas = fields.Float(
         string='Hectáreas', readonly=True, digits=(10, 2), aggregator='sum',
-        help='Hectáreas del lote (del catálogo, o del nombre si es numérico). '
-             'Al agrupar, cada lote cuenta una sola vez aunque tenga varias '
-             'mulas: por finca es la suma de las hectáreas de sus lotes.')
+        help='Hectáreas sembradas del lote en la cosecha del pesaje. Si no hay '
+             'siembra registrada, el área de referencia del lote (o su nombre '
+             'si es numérico). Al agrupar, cada lote cuenta una vez por '
+             'cosecha aunque tenga varias mulas: por finca es la suma de las '
+             'hectáreas de sus lotes, y si se juntan dos cosechas se suman '
+             'las dos áreas.')
     produccion_ha = fields.Float(
         string='Producción (kg/ha)', readonly=True, digits=(12, 2), aggregator='sum',
         help='Peso ÷ hectáreas del lote. Al agrupar es el peso total del grupo '
@@ -85,7 +92,8 @@ class ProduccionLoteReport(models.Model):
     # exacta agrupando por lote (hectáreas constantes). Por finca, o en el
     # total, daba la suma de los rendimientos de los lotes. Aquí se
     # recalcula cada grupo como total ÷ hectáreas, contando las hectáreas
-    # de cada lote una sola vez (y la soca, sin área, solo suma kilos). Se
+    # de cada lote una sola vez por cosecha (y la soca, sin área, solo suma
+    # kilos). Se
     # enganchan los dos caminos que usa el
     # cliente web: _read_group (lista, gráfico) y _read_grouping_sets
     # (pivot).
@@ -121,15 +129,18 @@ class ProduccionLoteReport(models.Model):
     def _totales_por_grupo(self, domain, groupby):
         """{clave del grupo: (hectáreas, kg, kg corregidos)}.
 
-        Se agrupa además por lote para que las hectáreas de un lote con
-        varias mulas cuenten una sola vez. Los kilos se suman todos, tengan
+        Se agrupa además por lote y cosecha para que las hectáreas de un
+        lote con varias mulas cuenten una sola vez en cada cosecha: el área
+        es de la siembra (lote + cosecha), no del lote. Al juntar dos
+        cosechas se suman las dos áreas, que es lo que produjo esos kilos.
+        Los kilos se suman todos, tengan
         o no hectáreas: la soca se registra como un lote aparte sin área,
         y su producción se le suma a la finca sobre las hectáreas de los
         lotes de donde salió (decisión de gerencia, oct-2026). Un grupo sin
         ninguna hectárea (ese mismo lote de soca, solo) queda sin razón.
         """
         groupby = list(groupby)
-        por_lote = groupby if 'lote_id' in groupby else groupby + ['lote_id']
+        por_lote = groupby + [f for f in ('lote_id', 'cosecha_id') if f not in groupby]
         filas = super()._read_group(
             domain, por_lote,
             ['hectareas:max', 'peso_kg:sum', 'peso_kg_corregido:sum'])
@@ -263,6 +274,7 @@ class ProduccionLoteReport(models.Model):
                        p.fecha,
                        b.finca_id,
                        b.lote_id,
+                       p.cosecha_id,
                        p.tercero_id,
                        p.variedad_id,
                        p.company_id,
@@ -290,10 +302,15 @@ class ProduccionLoteReport(models.Model):
                 JOIN secadora_pesaje p ON p.id = b.pesaje_id
                 JOIN secadora_lugar lg ON lg.id = b.finca_id
                 LEFT JOIN secadora_lote l ON l.id = b.lote_id
+                LEFT JOIN secadora_lote_siembra s
+                       ON s.lote_id = b.lote_id AND s.cosecha_id = p.cosecha_id
                 LEFT JOIN LATERAL (
-                    -- Hectáreas efectivas: campo del catálogo, o el nombre
+                    -- Misma regla de secadora.lote._hectareas_en(): la siembra
+                    -- de esa cosecha si existe (aunque sea 0: no se sembró);
+                    -- si no, el área de referencia del catálogo, o el nombre
                     -- del lote si es numérico (convención de la secadora)
                     SELECT COALESCE(
+                        s.hectareas,
                         NULLIF(l.hectareas, 0),
                         CASE WHEN TRIM(l.name) ~ '^\\d+([.,]\\d+)?$'
                              THEN REPLACE(TRIM(l.name), ',', '.')::numeric

@@ -2,69 +2,8 @@
 <odoo>
     <data>
 
-        <!-- Sociedades: contactos con socios. Formulario propio y reducido para
-             no heredar el de contacto, y para que las participaciones se
-             guarden juntas (la suma debe dar 100 %). -->
-        <record id="view_partner_sociedad_finca_list" model="ir.ui.view">
-            <field name="name">res.partner.sociedad.finca.list</field>
-            <field name="model">res.partner</field>
-            <field name="priority">90</field>
-            <field name="arch" type="xml">
-                <list string="Sociedades">
-                    <field name="name"/>
-                    <field name="vat"/>
-                    <field name="finca_socio_ids" widget="many2many_tags" string="Socios"/>
-                </list>
-            </field>
-        </record>
-
-        <record id="view_partner_sociedad_finca_form" model="ir.ui.view">
-            <field name="name">res.partner.sociedad.finca.form</field>
-            <field name="model">res.partner</field>
-            <field name="priority">90</field>
-            <field name="arch" type="xml">
-                <form string="Sociedad">
-                    <sheet>
-                        <div class="oe_title">
-                            <h1><field name="name" placeholder="Ej: Finca La Alianza"/></h1>
-                        </div>
-                        <group>
-                            <group>
-                                <field name="vat"/>
-                                <field name="is_company" invisible="1"/>
-                            </group>
-                        </group>
-                        <field name="finca_socio_ids">
-                            <list editable="bottom">
-                                <field name="socio_id"/>
-                                <field name="porcentaje" sum="Total"/>
-                            </list>
-                        </field>
-                        <p class="text-muted small">
-                            La sociedad es el dueño de la finca y la que paga a los operadores:
-                            el saldo de cada operador se lleva con ella. Las participaciones solo
-                            reparten su costo en Saldos › Costo por socio.
-                        </p>
-                    </sheet>
-                </form>
-            </field>
-        </record>
-
-        <record id="action_partner_sociedad_finca" model="ir.actions.act_window">
-            <field name="name">Sociedades</field>
-            <field name="res_model">res.partner</field>
-            <field name="view_mode">list,form</field>
-            <field name="domain">[('finca_socio_ids', '!=', False)]</field>
-            <field name="context">{'default_is_company': True}</field>
-            <field name="view_ids" eval="[(5, 0, 0),
-                (0, 0, {'view_mode': 'list', 'view_id': ref('view_partner_sociedad_finca_list')}),
-                (0, 0, {'view_mode': 'form', 'view_id': ref('view_partner_sociedad_finca_form')})]"/>
-            <field name="help" type="html">
-                <p class="o_view_nocontent_smiling_face">Registrar una sociedad</p>
-                <p>Para fincas de varios dueños, como La Alianza o La Fortuna: cree el
-                   contacto de la sociedad con sus socios y póngala como dueño de la finca.</p>
-            </field>
-        </record>
+        <!-- Las sociedades y sus socios se administran en Maestros
+             (secadora_maestros); aquí queda el reporte que reparte el costo. -->
 
         <!-- Costo por socio -->
         <record id="view_finca_labor_socio_pivot" model="ir.ui.view">

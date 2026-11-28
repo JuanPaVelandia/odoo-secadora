@@ -22,6 +22,13 @@ class ProduccionLoteWizard(models.TransientModel):
         domain="[('finca_id', '=?', finca_id)]",
         help='Vacío = todos los lotes de la finca',
     )
+    cosecha_ids = fields.Many2many(
+        'account.analytic.account',
+        string='Cosechas',
+        domain=lambda self: self.env['account.analytic.account']._secadora_dominio_cosecha(),
+        help='Vacío = todas. Cada lote sale una vez por cosecha, con las '
+             'hectáreas sembradas en esa cosecha.',
+    )
     fecha_desde = fields.Date(string='Desde')
     fecha_hasta = fields.Date(string='Hasta')
     incluir_detalle = fields.Boolean(
@@ -47,6 +54,8 @@ class ProduccionLoteWizard(models.TransientModel):
             domain.append(('finca_id', '=', self.finca_id.id))
         if self.lote_ids:
             domain.append(('lote_id', 'in', self.lote_ids.ids))
+        if self.cosecha_ids:
+            domain.append(('cosecha_id', 'in', self.cosecha_ids.ids))
         if self.fecha_desde:
             domain.append(('fecha', '>=', self.fecha_desde))
         if self.fecha_hasta:
@@ -56,8 +65,9 @@ class ProduccionLoteWizard(models.TransientModel):
         return domain
 
     def _get_grupos(self):
-        """Agrupa las filas del reporte por (finca, lote) y calcula totales,
-        fechas de corta y promedios ponderados por peso.
+        """Agrupa las filas del reporte por (finca, lote, cosecha) y calcula
+        totales, fechas de corta y promedios ponderados por peso. El lote es
+        el mismo todos los años; lo sembrado cambia con la cosecha.
 
         Regla del negocio: la corta empieza un día antes de la primera mula
         y termina un día antes de la última (el arroz cortado hoy se lleva a
@@ -72,19 +82,21 @@ class ProduccionLoteWizard(models.TransientModel):
 
         grupos = {}
         for row in rows:
-            clave = (row.finca_id.id, row.lote_id.id)
+            clave = (row.finca_id.id, row.lote_id.id, row.cosecha_id.id)
             grupos.setdefault(clave, self.env['secadora.produccion.lote.report'])
             grupos[clave] |= row
 
         resultado = []
-        for (finca_id, lote_id), grupo in grupos.items():
+        for grupo in grupos.values():
             fechas = grupo.mapped('fecha')
             total_kg = sum(grupo.mapped('peso_kg'))
             total_kg_corregido = sum(grupo.mapped('peso_kg_corregido'))
-            hectareas = self._hectareas_lote(grupo[0].lote_id)
+            lote, cosecha = grupo[0].lote_id, grupo[0].cosecha_id
+            hectareas = lote._hectareas_en(cosecha) if lote else 0.0
             resultado.append({
                 'finca': grupo[0].finca_id,
-                'lote': grupo[0].lote_id,  # vacío = pesajes viejos sin lote
+                'lote': lote,  # vacío = pesajes viejos sin lote
+                'cosecha': cosecha,  # vacío = fecha sin cosecha creada
                 'fecha_inicio_corta': min(fechas) - timedelta(days=1),
                 'fecha_fin_corta': max(fechas) - timedelta(days=1),
                 'total_kg': total_kg,
@@ -107,21 +119,9 @@ class ProduccionLoteWizard(models.TransientModel):
                 'detalle': grupo.sorted('fecha') if self.incluir_detalle else [],
             })
 
-        resultado.sort(key=lambda g: (g['finca'].name or '', g['lote'].name or ''))
+        resultado.sort(key=lambda g: (
+            g['finca'].name or '', g['lote'].name or '', g['cosecha'].name or ''))
         return resultado
-
-    @staticmethod
-    def _hectareas_lote(lote):
-        """Hectáreas del lote: campo del catálogo, o el nombre si es numérico
-        (convención de la secadora: lote "180" = 180 ha)."""
-        if not lote:
-            return 0.0
-        if lote.hectareas:
-            return lote.hectareas
-        try:
-            return float((lote.name or '').strip().replace(',', '.'))
-        except ValueError:
-            return 0.0
 
     @staticmethod
     def _ponderado(grupo, campo):

@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_secadora_lugar_maestros_admin,secadora.lugar.maestros.admin,model_secadora_lugar,group_maestros_admin,1,1,1,1
+access_secadora_lote_maestros_admin,secadora.lote.maestros.admin,model_secadora_lote,group_maestros_admin,1,1,1,1
+access_secadora_lote_siembra_maestros_admin,secadora.lote.siembra.maestros.admin,model_secadora_lote_siembra,group_maestros_admin,1,1,1,1
+access_secadora_lote_siembra_user,secadora.lote.siembra.user,model_secadora_lote_siembra,base.group_user,1,0,0,0
+access_finca_socio_maestros_admin,finca.socio.maestros.admin,model_finca_socio,group_maestros_admin,1,1,1,1
+access_secadora_preparar_cosecha_admin,secadora.preparar.cosecha.admin,model_secadora_preparar_cosecha,group_maestros_admin,1,1,1,1

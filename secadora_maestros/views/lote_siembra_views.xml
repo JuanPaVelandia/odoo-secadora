@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <record id="view_secadora_lote_siembra_list" model="ir.ui.view">
+            <field name="name">secadora.lote.siembra.list</field>
+            <field name="model">secadora.lote.siembra</field>
+            <field name="arch" type="xml">
+                <list string="Siembras por cosecha" editable="bottom" multi_edit="1">
+                    <field name="cosecha_id" options="{'no_create': True}"/>
+                    <field name="finca_id" optional="show"/>
+                    <field name="lote_id" context="{'lote_con_finca': True}" options="{'no_create': True}"/>
+                    <field name="hectareas" sum="Total"/>
+                    <field name="hectareas_referencia" optional="show"/>
+                    <field name="fecha_siembra" optional="show"/>
+                    <field name="notes" optional="show"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="view_secadora_lote_siembra_search" model="ir.ui.view">
+            <field name="name">secadora.lote.siembra.search</field>
+            <field name="model">secadora.lote.siembra</field>
+            <field name="arch" type="xml">
+                <search string="Buscar siembras">
+                    <field name="lote_id"/>
+                    <field name="finca_id"/>
+                    <field name="cosecha_id"/>
+                    <group>
+                        <filter string="Cosecha" name="group_cosecha" context="{'group_by': 'cosecha_id'}"/>
+                        <filter string="Finca" name="group_finca" context="{'group_by': 'finca_id'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+        <record id="view_secadora_lote_siembra_pivot" model="ir.ui.view">
+            <field name="name">secadora.lote.siembra.pivot</field>
+            <field name="model">secadora.lote.siembra</field>
+            <field name="arch" type="xml">
+                <pivot string="Hectáreas sembradas">
+                    <field name="finca_id" type="row"/>
+                    <field name="cosecha_id" type="col"/>
+                    <field name="hectareas" type="measure"/>
+                </pivot>
+            </field>
+        </record>
+
+        <record id="action_secadora_lote_siembra" model="ir.actions.act_window">
+            <field name="name">Siembras por cosecha</field>
+            <field name="res_model">secadora.lote.siembra</field>
+            <field name="view_mode">list,pivot</field>
+            <field name="context">{'search_default_group_cosecha': 1, 'search_default_group_finca': 1, 'lote_con_finca': True}</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    Registrar lo sembrado en una cosecha
+                </p>
+                <p>
+                    El lote es el mismo todos los años, pero no siempre se siembra
+                    completo. Aquí van las hectáreas de cada lote en cada cosecha.
+                    Use "Preparar cosecha" para crear las de una cosecha nueva a
+                    partir de la anterior.
+                </p>
+            </field>
+        </record>
+
+    </data>
+</odoo>

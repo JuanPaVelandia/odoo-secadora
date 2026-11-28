@@ -28,7 +28,7 @@ COLUMNAS_PESAJES = [
     'Semilla', 'Tercero', 'NIT', 'Empresa del arroz', 'Placa', 'Conductor',
     'Cédula', 'Transportadora', 'Peso lleno (kg)', 'Peso vacío (kg)',
     'Peso neto (kg)', 'Bultos', 'Humedad (%)', 'Grano partido (%)',
-    'Impurezas (%)', 'Precio', 'Plazo', 'Observaciones',
+    'Impurezas (%)', 'Precio', 'Plazo', 'Observaciones', 'Cosecha',
 ]
 COLUMNAS_MIXTAS = [
     'Número', 'Fecha', 'Finca', 'Lote', 'Bultos', 'Peso (kg)', 'Porcentaje (%)',
@@ -183,6 +183,8 @@ class GoogleSheetsSync(models.AbstractModel):
                 p.precio,
                 p.plazo or '',
                 p.observaciones or '',
+                # Al final: quien lee la hoja por posición no se descuadra.
+                p.cosecha_id.name or '',
             ])
         return filas
 

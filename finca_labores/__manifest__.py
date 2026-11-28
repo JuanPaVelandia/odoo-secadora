@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Labores de Finca',
-    'version': '19.0.1.15.0',
+    'version': '19.0.1.16.0',
     'category': 'Operations',
     'summary': 'Labores por contrato, jornales y trabajos de maquinaria por finca, con saldo por operador',
     'description': """
@@ -26,7 +26,7 @@
         del giro de la liquidación.
     """,
     'author': 'Secadora La Gran Colombia S.A.S',
-    'depends': ['bascula', 'account', 'mail', 'maintenance', 'maintenance_purchase_link'],
+    'depends': ['secadora_maestros', 'bascula', 'account', 'mail', 'maintenance', 'maintenance_purchase_link'],
     'data': [
         'security/security.xml',
         'security/ir.model.access.csv',
@@ -34,7 +34,6 @@
         'data/labor_data.xml',
         'views/campana_views.xml',
         'views/labor_views.xml',
-        'views/lugar_views.xml',
         'views/res_partner_views.xml',
         'views/socio_views.xml',
         'views/contrato_views.xml',
