@@ -56,6 +56,10 @@
             <field name="sequence">130</field>
             <field name="es_leasing" eval="True"/>
         </record>
+        <record id="deuda_tipo_repo_cdm" model="secadora.deuda.tipo">
+            <field name="name">Repo sobre CDM</field>
+            <field name="sequence">140</field>
+        </record>
 
     </data>
 </odoo>
