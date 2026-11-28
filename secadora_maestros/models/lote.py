@@ -12,7 +12,7 @@ class SecadoraLote(models.Model):
     lote; el área de una cosecha se pide con _hectareas_en().
     """
     _name = 'secadora.lote'
-    _description = 'Lote de Finca'
+    _description = 'Lote padre'
     _order = 'finca_id, name'
 
     _name_finca_unique = models.Constraint(
@@ -21,10 +21,12 @@ class SecadoraLote(models.Model):
     )
 
     name = fields.Char(
-        string='Nombre',
+        string='Lote padre',
         required=True,
         index=True,
-        help='Nombre o número del lote dentro de la finca (Ej: 180, El Bajo)',
+        help='Nombre con el que siempre se conoce el lote en la finca (Ej: 55, '
+             '180, El Bajo). No cambia de un año a otro, aunque cambie lo que '
+             'se siembra.',
     )
     finca_id = fields.Many2one(
         'secadora.lugar',
@@ -35,16 +37,16 @@ class SecadoraLote(models.Model):
         domain=[('tipo', '=', 'finca')],
     )
     hectareas = fields.Float(
-        string='Área de referencia (ha)',
+        string='Hectáreas normales del lote',
         digits=(10, 2),
-        help='Área del lote cuando no hay una siembra registrada para la '
-             'cosecha. El área sembrada de cada cosecha se registra en la '
-             'pestaña Siembras.',
+        help='Lo que mide el lote normalmente. Se usa en las cosechas donde '
+             'no se haya anotado otra cosa en "Hectáreas sembradas en cada '
+             'cosecha".',
     )
     siembra_ids = fields.One2many(
         'secadora.lote.siembra',
         'lote_id',
-        string='Siembras',
+        string='Hectáreas sembradas en cada cosecha',
     )
     active = fields.Boolean(
         string='Activo',

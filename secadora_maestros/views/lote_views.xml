@@ -7,7 +7,7 @@
             <field name="name">secadora.lote.list</field>
             <field name="model">secadora.lote</field>
             <field name="arch" type="xml">
-                <list string="Lotes">
+                <list string="Lotes padre">
                     <field name="name"/>
                     <field name="finca_id"/>
                     <field name="hectareas" optional="show" sum="Total"/>
@@ -20,7 +20,7 @@
             <field name="name">secadora.lote.form</field>
             <field name="model">secadora.lote</field>
             <field name="arch" type="xml">
-                <form string="Lote">
+                <form string="Lote padre">
                     <sheet>
                         <group>
                             <group>
@@ -33,7 +33,7 @@
                             </group>
                         </group>
                         <notebook>
-                            <page string="Siembras por cosecha" name="siembras">
+                            <page string="Hectáreas sembradas en cada cosecha" name="siembras">
                                 <field name="siembra_ids">
                                     <list editable="bottom">
                                         <field name="cosecha_id" options="{'no_create': True}"/>
@@ -43,9 +43,11 @@
                                     </list>
                                 </field>
                                 <p class="text-muted small">
-                                    El lote es el mismo todos los años; aquí va lo que se sembró en
-                                    cada cosecha. Los rendimientos por hectárea usan estas áreas y,
-                                    donde no hay siembra registrada, el área de referencia.
+                                    El lote padre es el mismo todos los años; lo que cambia es cuánto
+                                    se siembra. Ejemplo: el lote de las 55 con 50 ha en 2026 secano y
+                                    40 ha en 2027 secano. El rendimiento (kg/ha) de cada cosecha se
+                                    calcula con las hectáreas de esta tabla; si una cosecha no está
+                                    aquí, se usan las hectáreas normales del lote.
                                 </p>
                             </page>
                             <page string="Notas" name="notas">
@@ -62,7 +64,7 @@
             <field name="name">secadora.lote.search</field>
             <field name="model">secadora.lote</field>
             <field name="arch" type="xml">
-                <search string="Buscar Lotes">
+                <search string="Buscar lotes padre">
                     <field name="name"/>
                     <field name="finca_id"/>
                     <filter string="Activos" name="active" domain="[('active', '=', True)]"/>
@@ -76,16 +78,16 @@
 
         <!-- Acción de Lotes -->
         <record id="action_secadora_lote" model="ir.actions.act_window">
-            <field name="name">Lotes de Finca</field>
+            <field name="name">Lotes padre</field>
             <field name="res_model">secadora.lote</field>
             <field name="view_mode">list,form</field>
             <field name="context">{'search_default_active': 1, 'search_default_group_finca': 1}</field>
             <field name="help" type="html">
                 <p class="o_view_nocontent_smiling_face">
-                    Crear un nuevo lote
+                    Crear un lote padre
                 </p>
                 <p>
-                    Registre los lotes de cada finca. El área sembrada de cada cosecha va en la pestaña Siembras.
+                    El lote padre es el nombre con el que siempre se conoce el lote (el de las 55, El Bajo). Se crea una sola vez; lo que se siembra en cada cosecha se anota dentro, en "Hectáreas sembradas en cada cosecha".
                 </p>
             </field>
         </record>

@@ -51,9 +51,10 @@ class ProduccionLoteReport(models.Model):
     peso_kg = fields.Float(string='Peso (kg)', readonly=True, digits=(12, 2), aggregator='sum')
     hectareas = fields.Float(
         string='Hectáreas', readonly=True, digits=(10, 2), aggregator='sum',
-        help='Hectáreas sembradas del lote en la cosecha del pesaje. Si no hay '
-             'siembra registrada, el área de referencia del lote (o su nombre '
-             'si es numérico). Al agrupar, cada lote cuenta una vez por '
+        help='Hectáreas sembradas del lote padre en la cosecha del pesaje '
+             '(Maestros › Hectáreas por cosecha). Si esa cosecha no está '
+             'anotada, las hectáreas normales del lote (o su nombre si es '
+             'numérico). Al agrupar, cada lote cuenta una vez por '
              'cosecha aunque tenga varias mulas: por finca es la suma de las '
              'hectáreas de sus lotes, y si se juntan dos cosechas se suman '
              'las dos áreas.')

@@ -12,17 +12,17 @@ class SecadoraLoteSiembra(models.Model):
     son por lote y cosecha, no solo por lote.
     """
     _name = 'secadora.lote.siembra'
-    _description = 'Siembra de un Lote por Cosecha'
+    _description = 'Hectáreas sembradas de un lote padre en una cosecha'
     _order = 'cosecha_id desc, finca_id, lote_id'
 
     _lote_cosecha_unique = models.Constraint(
         'UNIQUE(lote_id, cosecha_id)',
-        'Ese lote ya tiene una siembra registrada en esa cosecha.',
+        'Ese lote padre ya tiene sus hectáreas anotadas en esa cosecha: corrija esa fila.',
     )
 
     lote_id = fields.Many2one(
         'secadora.lote',
-        string='Lote',
+        string='Lote padre',
         required=True,
         index=True,
         ondelete='cascade',
@@ -45,11 +45,13 @@ class SecadoraLoteSiembra(models.Model):
         string='Hectáreas sembradas',
         digits=(10, 2),
         required=True,
-        help='Área sembrada en esta cosecha. Cero si el lote no se sembró.',
+        help='Cuántas hectáreas de este lote padre se sembraron en esta '
+             'cosecha. Con este número se calcula el rendimiento por hectárea. '
+             'Cero si no se sembró.',
     )
     hectareas_referencia = fields.Float(
         related='lote_id.hectareas',
-        string='Área de referencia',
+        string='Hectáreas normales del lote',
     )
     fecha_siembra = fields.Date(string='Fecha de siembra')
     notes = fields.Char(string='Notas')

@@ -6,7 +6,7 @@
             <field name="name">secadora.lote.siembra.list</field>
             <field name="model">secadora.lote.siembra</field>
             <field name="arch" type="xml">
-                <list string="Siembras por cosecha" editable="bottom" multi_edit="1">
+                <list string="Hectáreas por cosecha" editable="bottom" multi_edit="1">
                     <field name="cosecha_id" options="{'no_create': True}"/>
                     <field name="finca_id" optional="show"/>
                     <field name="lote_id" context="{'lote_con_finca': True}" options="{'no_create': True}"/>
@@ -22,7 +22,7 @@
             <field name="name">secadora.lote.siembra.search</field>
             <field name="model">secadora.lote.siembra</field>
             <field name="arch" type="xml">
-                <search string="Buscar siembras">
+                <search string="Buscar">
                     <field name="lote_id"/>
                     <field name="finca_id"/>
                     <field name="cosecha_id"/>
@@ -47,19 +47,24 @@
         </record>
 
         <record id="action_secadora_lote_siembra" model="ir.actions.act_window">
-            <field name="name">Siembras por cosecha</field>
+            <field name="name">Hectáreas por cosecha</field>
             <field name="res_model">secadora.lote.siembra</field>
             <field name="view_mode">list,pivot</field>
             <field name="context">{'search_default_group_cosecha': 1, 'search_default_group_finca': 1, 'lote_con_finca': True}</field>
             <field name="help" type="html">
                 <p class="o_view_nocontent_smiling_face">
-                    Registrar lo sembrado en una cosecha
+                    Anotar cuántas hectáreas se sembraron
                 </p>
                 <p>
-                    El lote es el mismo todos los años, pero no siempre se siembra
-                    completo. Aquí van las hectáreas de cada lote en cada cosecha.
-                    Use "Preparar cosecha" para crear las de una cosecha nueva a
-                    partir de la anterior.
+                    Una fila por lote padre y cosecha: "el lote de las 55, en 2026
+                    secano, 50 hectáreas". Con ese número se calcula el rendimiento
+                    por hectárea de esa cosecha. Si un lote no tiene fila en una
+                    cosecha, se usan sus hectáreas normales.
+                </p>
+                <p>
+                    Para no escribirlas una por una, use "Cargar hectáreas de una
+                    cosecha": crea las filas de todos los lotes y solo hay que
+                    corregir los que cambiaron.
                 </p>
             </field>
         </record>

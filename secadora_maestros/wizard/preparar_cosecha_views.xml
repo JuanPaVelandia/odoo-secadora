@@ -6,19 +6,25 @@
             <field name="name">secadora.preparar.cosecha.form</field>
             <field name="model">secadora.preparar.cosecha</field>
             <field name="arch" type="xml">
-                <form string="Preparar cosecha">
+                <form string="Cargar hectáreas de una cosecha">
+                    <div class="alert alert-info" role="alert">
+                        <strong>Qué hace:</strong> crea, para la cosecha que escoja, una fila por
+                        cada lote padre con sus hectáreas, y abre la lista para que corrija
+                        solo los lotes que se sembraron distinto.
+                        <ul class="mb-0">
+                            <li>Se hace una vez por cosecha, cuando ya se sabe qué se sembró.</li>
+                            <li>No borra ni cambia nada: los lotes que ya tienen hectáreas en esa
+                                cosecha se dejan como están, así que se puede repetir.</li>
+                            <li>No es obligatorio: un lote sin fila usa sus hectáreas normales.</li>
+                        </ul>
+                    </div>
                     <group>
                         <field name="cosecha_id" options="{'no_create': True}"/>
                         <field name="cosecha_origen_id" options="{'no_create': True}"/>
                         <field name="finca_ids" widget="many2many_tags" options="{'no_create': True}"/>
                     </group>
-                    <p class="text-muted">
-                        Crea la siembra de cada lote en la cosecha escogida, con las mismas
-                        hectáreas de la cosecha de origen. Los lotes que ya la tienen no se
-                        tocan. Después se abre la lista para corregir los que cambiaron.
-                    </p>
                     <footer>
-                        <button name="action_preparar" type="object" string="Preparar" class="btn-primary"/>
+                        <button name="action_preparar" type="object" string="Crear filas y revisar" class="btn-primary"/>
                         <button string="Cancelar" class="btn-secondary" special="cancel"/>
                     </footer>
                 </form>
@@ -26,7 +32,7 @@
         </record>
 
         <record id="action_secadora_preparar_cosecha" model="ir.actions.act_window">
-            <field name="name">Preparar cosecha</field>
+            <field name="name">Cargar hectáreas de una cosecha</field>
             <field name="res_model">secadora.preparar.cosecha</field>
             <field name="view_mode">form</field>
             <field name="target">new</field>

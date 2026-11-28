@@ -147,8 +147,8 @@ class FincaContrato(models.Model):
         digits=(12, 2),
         compute='_compute_hectareas_finca',
         help='Suma de las hectáreas sembradas de los lotes activos de la finca '
-             'en la cosecha de la labor (o su área de referencia si no hay '
-             'siembra registrada).',
+             'en la cosecha de la labor (o sus hectáreas normales si esa '
+             'cosecha no está anotada en Maestros).',
     )
     diferencia_hectareas = fields.Float(
         string='Diferencia',

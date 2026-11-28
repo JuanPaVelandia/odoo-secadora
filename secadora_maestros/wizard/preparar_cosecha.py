@@ -12,32 +12,33 @@ class SecadoraPrepararCosecha(models.TransientModel):
     corrigen en la lista solo los que cambiaron.
     """
     _name = 'secadora.preparar.cosecha'
-    _description = 'Preparar las Siembras de una Cosecha'
+    _description = 'Cargar las hectáreas de una cosecha'
 
     cosecha_id = fields.Many2one(
         'account.analytic.account',
-        string='Cosecha a preparar',
+        string='Cosecha que voy a cargar',
         required=True,
         domain=lambda self: self.env['account.analytic.account']._secadora_dominio_cosecha(),
     )
     cosecha_origen_id = fields.Many2one(
         'account.analytic.account',
-        string='Copiar áreas de',
+        string='Copiar las hectáreas de',
         domain=lambda self: self.env['account.analytic.account']._secadora_dominio_cosecha(),
-        help='Cosecha de la que se copian los lotes y sus hectáreas. Vacío: '
-             'todos los lotes activos con su área de referencia.',
+        help='Si la siembra se parece a la de otra cosecha, escójala: se '
+             'copian sus lotes y hectáreas. Si lo deja vacío, entran todos los '
+             'lotes padre con sus hectáreas normales.',
     )
     finca_ids = fields.Many2many(
         'secadora.lugar',
-        string='Fincas',
+        string='Solo estas fincas',
         domain=[('tipo', '=', 'finca')],
-        help='Vacío: todas.',
+        help='Vacío: todas las fincas.',
     )
 
     def action_preparar(self):
         self.ensure_one()
         if self.cosecha_origen_id == self.cosecha_id:
-            raise UserError('La cosecha de origen debe ser distinta de la que se prepara.')
+            raise UserError('No se puede copiar una cosecha sobre sí misma: escoja otra en "Copiar las hectáreas de" o déjela vacía.')
         Siembra = self.env['secadora.lote.siembra']
         dominio_finca = [('finca_id', 'in', self.finca_ids.ids)] if self.finca_ids else []
 
@@ -65,5 +66,5 @@ class SecadoraPrepararCosecha(models.TransientModel):
             'search_default_group_finca': 1,
             'lote_con_finca': True,
         }
-        action['name'] = 'Siembras · %s' % self.cosecha_id.name
+        action['name'] = 'Hectáreas sembradas · %s' % self.cosecha_id.name
         return action
