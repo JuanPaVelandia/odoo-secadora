@@ -44,6 +44,8 @@ def buscar_acreedor(nit):
 
 def buscar_equipo(nombre, empresa):
     E = env['maintenance.equipment'].with_context(lang='es_CO')
+    if nombre.startswith('#'):          # "#29": por id, para equipos con el nombre repetido
+        return E.browse(int(nombre[1:])).exists()
     eq = E.search([('name', '=', nombre), ('company_id', '=', empresa.id)])
     return eq or E.search([('name', '=', nombre)])
 
