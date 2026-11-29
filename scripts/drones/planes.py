@@ -5,12 +5,13 @@ Tres planes por horas (contador «Horómetro»):
 
     1. Dron: servicio en SIATC cada 100 h de vuelo. La OT nace 25 h antes,
        porque el taller pide cita y tarda al menos 4 días.
-    2. Generador: cambio de aceite cada 100 h (dato del usuario, 29-nov-2026).
+    2. Generador: cambio de aceite cada 50 h (confirmado por el usuario el
+       29-nov-2026; el plan 23 se creó en 100 h y se corrigió ese día).
     3. Generador: mantenimiento general (válvulas, bujía, filtro de aire)
        cada 300 h, con 25 h de anticipación.
 
 El servicio de 100 h del dron está dicho en el grupo de WhatsApp «Drones» y
-el aceite cada 100 h lo confirmó el usuario. Los 300 h del mantenimiento
+el aceite cada 50 h lo confirmó el usuario. Los 300 h del mantenimiento
 general se dedujeron de las lecturas del grupo (alertas del equipo hacia
 las 300 h) y quedaron aprobados el 28-nov-2026.
 
@@ -46,8 +47,8 @@ PLANES = [
                     'el resumen de novedades del piloto.',
      # Tabla de Felipe del 21-nov y reporte del 27-nov (JV 3).
      'horas': {40: (296, 376), 41: (87, 133), 42: (176, 277), 39: (120, 214)}},
-    {'name': 'Cambio de aceite - Generadores de drones (100 h)',
-     'intervalo': 100.0, 'anticipacion': 0.0, 'equipos': GENERADORES,
+    {'name': 'Cambio de aceite - Generadores de drones (50 h)',
+     'intervalo': 50.0, 'anticipacion': 0.0, 'equipos': GENERADORES,
      'descripcion': 'Cambio de aceite de motor (full sintético, el que indica cada '
                     'generador) y revisión del filtro de aire. Enviar foto de la '
                     'pantalla del control con las horas al hacer el cambio.',
