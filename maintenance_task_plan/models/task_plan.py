@@ -27,6 +27,14 @@ class MaintenanceTaskPlan(models.Model):
         string='Intervalo',
         required=True,
     )
+    anticipacion = fields.Float(
+        string='Anticipación de la OT',
+        help='Cuánto antes de cumplirse el intervalo se genera la orden de '
+             'trabajo, en la unidad del contador. Sirve cuando el servicio '
+             'hay que agendarlo (cita en el taller): con intervalo 100 y '
+             'anticipación 25, la OT nace a las 75. En 0 la OT nace al '
+             'cumplirse el intervalo.',
+    )
     category_id = fields.Many2one(
         'maintenance.equipment.category',
         string='Categoría de equipo',

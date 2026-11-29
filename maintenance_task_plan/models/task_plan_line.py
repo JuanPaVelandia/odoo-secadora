@@ -85,7 +85,8 @@ class MaintenanceTaskPlanLine(models.Model):
         for line in self:
             line.next_counter_reading = line.last_counter_reading + line.plan_id.interval
 
-    @api.depends('next_counter_reading', 'current_counter_reading', 'plan_id.interval')
+    @api.depends('next_counter_reading', 'current_counter_reading', 'plan_id.interval',
+                 'plan_id.anticipacion')
     def _compute_remaining(self):
         for line in self:
             interval = line.plan_id.interval or 1.0
@@ -95,7 +96,7 @@ class MaintenanceTaskPlanLine(models.Model):
 
             if line.remaining <= 0:
                 line.state = 'overdue'
-            elif line.remaining <= (interval * 0.10):
+            elif line.remaining <= max(interval * 0.10, line.plan_id.anticipacion):
                 line.state = 'warning'
             else:
                 line.state = 'ok'
@@ -123,7 +124,10 @@ class MaintenanceTaskPlanLine(models.Model):
         created = self.env['maintenance.request']
 
         for line in self:
-            if line.current_counter_reading < line.next_counter_reading:
+            # Con anticipación, la OT nace antes de cumplirse el intervalo
+            # (servicios que hay que agendar en el taller).
+            umbral = line.next_counter_reading - (line.plan_id.anticipacion or 0.0)
+            if line.current_counter_reading < umbral:
                 continue
 
             # Verificar si ya existe una OT abierta para esta línea
@@ -136,7 +140,11 @@ class MaintenanceTaskPlanLine(models.Model):
 
             unit = line.counter_unit or ''
             estimated = line.next_counter_reading
+            faltan = line.next_counter_reading - line.current_counter_reading
+            aviso = (f"Faltan {faltan:,.0f} {unit} para cumplir el intervalo: "
+                     f"agendar el servicio.\n" if faltan > 0 else "")
             note = (
+                f"{aviso}"
                 f"Estimado del cambio: {estimated:,.0f} {unit}\n"
                 f"Última lectura: {line.last_counter_reading:,.0f} {unit} + "
                 f"Intervalo: {line.interval:,.0f} {unit}"
@@ -181,7 +189,7 @@ class MaintenanceTaskPlanLine(models.Model):
     def _cron_generate_task_plan_requests(self):
         """Cron: generar OTs para todas las líneas vencidas."""
         lines = self.search([
-            ('state', '=', 'overdue'),
+            ('state', 'in', ('overdue', 'warning')),
             ('plan_id.active', '=', True),
         ])
         lines._generate_requests()

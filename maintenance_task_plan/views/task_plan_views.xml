@@ -36,6 +36,7 @@
                                 <field name="interval"/>
                                 <field name="counter_unit" class="oe_inline"/>
                             </div>
+                            <field name="anticipacion"/>
                         </group>
                         <group>
                             <field name="responsible_user_id"/>
