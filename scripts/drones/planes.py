@@ -5,19 +5,19 @@ Tres planes por horas (contador «Horómetro»):
 
     1. Dron: servicio en SIATC cada 100 h de vuelo. La OT nace 25 h antes,
        porque el taller pide cita y tarda al menos 4 días.
-    2. Generador: cambio de aceite cada 50 h.
+    2. Generador: cambio de aceite cada 100 h (dato del usuario, 29-nov-2026).
     3. Generador: mantenimiento general (válvulas, bujía, filtro de aire)
        cada 300 h, con 25 h de anticipación.
 
-Solo el de 100 h está dicho en el grupo de WhatsApp «Drones»; los 50 h y
-300 h se dedujeron de las lecturas del grupo (cambios de aceite a 246 y
-299 h; alertas del equipo hacia las 300 h) y quedaron aprobados el
-28-nov-2026 hasta confirmar con la cuenta regresiva del control.
+El servicio de 100 h del dron está dicho en el grupo de WhatsApp «Drones» y
+el aceite cada 100 h lo confirmó el usuario. Los 300 h del mantenimiento
+general se dedujeron de las lecturas del grupo (alertas del equipo hacia
+las 300 h) y quedaron aprobados el 28-nov-2026.
 
 Cada línea se siembra con la hora del último servicio conocido y la hora
 actual. Donde no hay registro de un mantenimiento general (JV 1 y JV 4) el
-último queda en 0 y la OT nace de una vez: es lo correcto, ya tienen las
-alertas activas. Es idempotente: no toca líneas ya sembradas.
+último queda en 0 y la línea queda vencida: ya tienen las alertas activas.
+El script no genera ninguna OT. Es idempotente: no toca líneas ya sembradas.
 
 Requiere maintenance_task_plan >= 19.0.1.4.0 (campo «anticipacion») y
 correr antes seriales_y_lecturas.py.
@@ -46,8 +46,8 @@ PLANES = [
                     'el resumen de novedades del piloto.',
      # Tabla de Felipe del 21-nov y reporte del 27-nov (JV 3).
      'horas': {40: (296, 376), 41: (87, 133), 42: (176, 277), 39: (120, 214)}},
-    {'name': 'Cambio de aceite - Generadores de drones (50 h)',
-     'intervalo': 50.0, 'anticipacion': 0.0, 'equipos': GENERADORES,
+    {'name': 'Cambio de aceite - Generadores de drones (100 h)',
+     'intervalo': 100.0, 'anticipacion': 0.0, 'equipos': GENERADORES,
      'descripcion': 'Cambio de aceite de motor (full sintético, el que indica cada '
                     'generador) y revisión del filtro de aire. Enviar foto de la '
                     'pantalla del control con las horas al hacer el cambio.',
@@ -105,11 +105,11 @@ for p in PLANES:
             continue
         ultimo, actual = p['horas'][l.equipment_id.id]
         l.write({'last_counter_reading': ultimo, 'current_counter_reading': actual})
-        nuevas = l._generate_requests()
-        generadas |= nuevas
+        # Este script NO genera OT (pedido del usuario, 28-nov-2026): solo
+        # siembra el seguimiento.
         print(f'   {l.equipment_id.name:26} último {ultimo:>4} h  actual {actual:>4} h  '
               f'próximo {l.next_counter_reading:>4.0f} h  faltan {l.remaining:>5.0f} h'
-              f'{"  → OT " + (nuevas.ot_number or "") if nuevas else ""}')
+              f'  [{l.state}]')
 
 print(f'\nOT generadas: {len(generadas)}')
 for r in generadas:
