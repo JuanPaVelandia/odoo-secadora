@@ -13,6 +13,7 @@
         <field name="priority">90</field>
         <field name="arch" type="xml">
             <list string="Compras de ACPM" editable="bottom" multi_edit="1" create="0" delete="0"
+                  default_order="invoice_date desc, move_name desc, id"
                   decoration-muted="not acpm_es"
                   decoration-warning="acpm_es and ((acpm_tipo == 'finca' and (not acpm_lugar_id or not acpm_cosecha_id)) or (acpm_tipo == 'logistica' and not acpm_equipment_id))"
                   decoration-success="acpm_es and acpm_analitica_ok and ((acpm_tipo == 'finca' and acpm_lugar_id and acpm_cosecha_id) or (acpm_tipo == 'logistica' and acpm_equipment_id))">
