@@ -105,7 +105,8 @@
                                                 <span t-field="linea.cliente_id"/>
                                             </td>
                                             <td style="border: 1px solid #ddd; padding: 8px;">
-                                                <span t-field="linea.producto_id"/>
+                                                <span t-if="linea.producto_id" t-field="linea.producto_id"/>
+                                                <span t-else="" t-field="linea.descripcion"/>
                                             </td>
                                             <td style="border: 1px solid #ddd; padding: 8px; text-align: right;">
                                                 <span t-field="linea.peso" t-options='{"widget": "float", "precision": 2}'/>
@@ -133,7 +134,7 @@
                             </div>
 
                             <!-- Resumen por tipo de servicio -->
-                            <div style="margin-bottom: 20px;">
+                            <div t-if="o.linea_ids.mapped('producto_id')" style="margin-bottom: 20px;">
                                 <h4 style="background-color: #333; color: white; padding: 8px; margin: 0 0 10px 0; font-size: 14px;">Resumen por Servicio</h4>
                                 <table style="width: 100%; border-collapse: collapse; border: 1px solid #ddd;">
                                     <thead>

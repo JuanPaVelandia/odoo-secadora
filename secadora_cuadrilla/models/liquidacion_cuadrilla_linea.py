@@ -41,6 +41,10 @@ class LiquidacionCuadrillaLinea(models.Model):
         'product.product',
         string='Servicio',
     )
+    descripcion = fields.Char(
+        string='Descripción',
+        help='Para renglones que no vienen de una orden de servicio.',
+    )
     base_peso = fields.Selection([
         ('peso_entrada', 'Peso de Entrada'),
         ('peso_salida', 'Peso de Salida'),
@@ -49,7 +53,7 @@ class LiquidacionCuadrillaLinea(models.Model):
         ('fijo', 'Cantidad Fija'),
     ], string='Base de Peso')
     peso = fields.Float(string='Peso/Cantidad', digits=(12, 2))
-    tarifa = fields.Float(string='Tarifa ($/kg)', digits=(12, 2))
+    tarifa = fields.Float(string='Tarifa', digits=(12, 2))
     subtotal = fields.Float(
         string='Subtotal',
         compute='_compute_subtotal',

@@ -1,7 +1,8 @@
 # -*- coding: utf-8 -*-
 
 from odoo import models, fields, api
-from odoo.exceptions import UserError
+from odoo.exceptions import UserError, ValidationError
+from odoo.tools import float_compare
 
 
 class LiquidacionCuadrilla(models.Model):
@@ -69,6 +70,29 @@ class LiquidacionCuadrilla(models.Model):
         store=True,
         digits=(12, 2),
     )
+    move_ids = fields.Many2many(
+        'account.move',
+        'secadora_cuadrilla_liquidacion_move_rel',
+        'liquidacion_id',
+        'move_id',
+        string='Pagos (asientos)',
+        copy=False,
+        domain="[('state', '=', 'posted'), ('company_id', '=', company_id), "
+               "('journal_id.type', 'in', ('bank', 'cash'))]",
+        help='Asientos de banco o caja con los que se pagó esta liquidación.',
+    )
+    total_pagado = fields.Float(
+        string='Total Pagado ($)',
+        compute='_compute_pagos',
+        store=True,
+        digits=(12, 2),
+    )
+    saldo_por_pagar = fields.Float(
+        string='Saldo por Pagar ($)',
+        compute='_compute_pagos',
+        store=True,
+        digits=(12, 2),
+    )
     cantidad_lineas = fields.Integer(
         string='Cantidad de Líneas',
         compute='_compute_totales',
@@ -103,6 +127,56 @@ class LiquidacionCuadrilla(models.Model):
             rec.total_deducciones = sum(rec.deduccion_ids.mapped('monto'))
             rec.total_neto = rec.total_servicios - rec.total_deducciones
             rec.cantidad_lineas = len(rec.linea_ids)
+
+    @staticmethod
+    def _girado(move):
+        """Lo que salió del banco o la caja en el asiento."""
+        banco = move.line_ids.filtered(
+            lambda l: l.account_id.account_type in ('asset_cash', 'liability_credit_card'))
+        if banco:
+            return -sum(banco.mapped('balance'))
+        return move.amount_total
+
+    @api.depends('total_neto', 'move_ids', 'move_ids.state', 'move_ids.amount_total')
+    def _compute_pagos(self):
+        for rec in self:
+            rec.total_pagado = sum(
+                rec._girado(m) for m in rec.move_ids if m.state == 'posted')
+            rec.saldo_por_pagar = rec.total_neto - rec.total_pagado
+
+    @api.constrains('move_ids', 'company_id')
+    def _check_move_ids(self):
+        for rec in self:
+            for move in rec.move_ids:
+                if move.company_id != rec.company_id:
+                    raise ValidationError(
+                        'El asiento %s es de otra empresa.' % move.name)
+                otras = self.search([
+                    ('move_ids', 'in', move.id), ('id', '!=', rec.id),
+                    ('state', '!=', 'cancelado'),
+                ], limit=1)
+                if otras:
+                    raise ValidationError(
+                        'El asiento %s ya está cruzado con la liquidación %s.'
+                        % (move.name, otras.name))
+
+    def action_cruzar_pagos(self):
+        """Con los asientos elegidos en "Pagos": si cubren el neto, queda pagada."""
+        for rec in self:
+            if rec.state != 'confirmado':
+                raise UserError('Solo se cruzan pagos de liquidaciones confirmadas.')
+            if not rec.move_ids:
+                raise UserError('Elija en la pestaña "Pagos" los asientos del banco.')
+            fmt = lambda v: '{:,.0f}'.format(v).replace(',', '.')
+            if float_compare(rec.saldo_por_pagar, 0.0, precision_digits=0) < 0:
+                raise UserError(
+                    'Los pagos suman %s y la liquidación %s es por %s.'
+                    % (fmt(rec.total_pagado), rec.name, fmt(rec.total_neto)))
+            rec.message_post(body='Pagos cruzados: %s. Pagado %s de %s.' % (
+                ', '.join(rec.move_ids.mapped('name')),
+                fmt(rec.total_pagado), fmt(rec.total_neto)))
+            if float_compare(rec.saldo_por_pagar, 0.0, precision_digits=0) == 0:
+                rec.state = 'pagado'
 
     def action_confirmar(self):
         for rec in self:

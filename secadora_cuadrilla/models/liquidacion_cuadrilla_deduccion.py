@@ -23,3 +23,8 @@ class LiquidacionCuadrillaDeduccion(models.Model):
     descripcion = fields.Char(string='Descripción', required=True)
     monto = fields.Float(string='Monto', required=True, digits=(12, 2))
     notas = fields.Text(string='Notas')
+    move_id = fields.Many2one(
+        'account.move',
+        string='Asiento',
+        help='Asiento del banco con el que se giró el anticipo.',
+    )

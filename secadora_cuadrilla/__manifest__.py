@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Liquidaciones de Cuadrilla - Secadora La Gran Colombia',
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.1.0',
     'category': 'Operations',
     'summary': 'Liquidaciones de servicios de cuadrilla (cargue, descargue, empacada, etc.)',
     'description': """
@@ -15,7 +15,7 @@
         - Reporte PDF de liquidación
     """,
     'author': 'Secadora La Gran Colombia S.A.S',
-    'depends': ['bascula', 'mail'],
+    'depends': ['bascula', 'mail', 'account'],
     'data': [
         'security/security.xml',
         'security/ir.model.access.csv',

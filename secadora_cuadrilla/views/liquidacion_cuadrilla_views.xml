@@ -13,6 +13,8 @@
                                 class="oe_highlight" invisible="state != 'borrador'"/>
                         <button name="action_pagar" string="Marcar Pagado" type="object"
                                 class="oe_highlight" invisible="state != 'confirmado'"/>
+                        <button name="action_cruzar_pagos" string="Cruzar Pagos" type="object"
+                                invisible="state != 'confirmado'"/>
                         <button name="action_borrador" string="Volver a Borrador" type="object"
                                 invisible="state not in ('confirmado',)"
                                 groups="secadora_cuadrilla.group_cuadrilla_admin"/>
@@ -48,13 +50,14 @@
                         <notebook>
                             <page string="Servicios" name="servicios">
                                 <field name="linea_ids" readonly="state != 'borrador'">
-                                    <list>
-                                        <field name="orden_servicio_id"/>
+                                    <list editable="bottom">
+                                        <field name="descripcion"/>
+                                        <field name="orden_servicio_id" optional="show"/>
                                         <field name="orden_servicio_linea_id" optional="hide"/>
-                                        <field name="fecha"/>
-                                        <field name="cliente_id"/>
-                                        <field name="producto_id"/>
-                                        <field name="base_peso"/>
+                                        <field name="fecha" optional="show"/>
+                                        <field name="cliente_id" optional="show"/>
+                                        <field name="producto_id" optional="show"/>
+                                        <field name="base_peso" optional="show"/>
                                         <field name="peso"/>
                                         <field name="tarifa"/>
                                         <field name="subtotal" sum="Total"/>
@@ -68,7 +71,20 @@
                                         <field name="tipo"/>
                                         <field name="descripcion"/>
                                         <field name="monto" sum="Total"/>
+                                        <field name="move_id" optional="show"/>
                                         <field name="notas" optional="hide"/>
+                                    </list>
+                                </field>
+                            </page>
+                            <page string="Pagos" name="pagos">
+                                <field name="move_ids" readonly="state in ('pagado', 'cancelado')">
+                                    <list>
+                                        <field name="name"/>
+                                        <field name="date"/>
+                                        <field name="journal_id"/>
+                                        <field name="ref"/>
+                                        <field name="amount_total" sum="Total"/>
+                                        <field name="state" widget="badge"/>
                                     </list>
                                 </field>
                             </page>
@@ -83,6 +99,8 @@
                             <field name="total_deducciones" style="color: #c00;"/>
                             <field name="total_neto"
                                    style="font-size: 1.4em; font-weight: bold; color: #00A09D;"/>
+                            <field name="total_pagado"/>
+                            <field name="saldo_por_pagar"/>
                         </group>
                     </sheet>
                     <chatter/>
@@ -108,6 +126,7 @@
                     <field name="total_servicios"/>
                     <field name="total_deducciones"/>
                     <field name="total_neto"/>
+                    <field name="saldo_por_pagar"/>
                     <field name="state" widget="badge"
                            decoration-info="state == 'borrador'"
                            decoration-success="state == 'confirmado'"
