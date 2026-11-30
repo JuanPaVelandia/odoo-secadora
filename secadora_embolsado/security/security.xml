@@ -60,5 +60,13 @@
             </field>
         </record>
 
+        <record id="pesaje_origen_arroz_company_rule" model="ir.rule">
+            <field name="name">Origen del Arroz del Pesaje: Multi-Company</field>
+            <field name="model_id" ref="model_secadora_pesaje_origen_arroz"/>
+            <field name="domain_force">
+                ['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]
+            </field>
+        </record>
+
     </data>
 </odoo>

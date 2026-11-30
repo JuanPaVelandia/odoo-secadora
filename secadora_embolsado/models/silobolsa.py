@@ -28,6 +28,7 @@ class Silobolsa(models.Model):
     state = fields.Selection([
         ('abierto', 'Abierto'),
         ('cerrado', 'Cerrado'),
+        ('vaciado', 'Vacía'),
     ], string='Estado', default='abierto', required=True, tracking=True, index=True)
     ubicacion = fields.Char(
         string='Ubicación',
@@ -67,6 +68,62 @@ class Silobolsa(models.Model):
         help='Fecha del último viaje confirmado.',
     )
     fecha_cierre = fields.Datetime(string='Fecha de Cierre', readonly=True)
+
+    # --- Desembolsado ---
+    # Lo que sale se pesa en los pesajes de salida (líneas "Origen del arroz").
+    # No tiene por qué coincidir con lo embolsado: se llevan las dos cifras y la
+    # diferencia queda en firme cuando la silobolsa se marca vacía.
+    desembolsado_linea_ids = fields.One2many(
+        'secadora.pesaje.origen.arroz',
+        'silobolsa_id',
+        string='Salidas (Desembolsado)',
+    )
+    desembolsado_kg = fields.Float(
+        string='Desembolsado (Kg)',
+        digits=(12, 2),
+        compute='_compute_desembolsado',
+        store=True,
+        help='Suma de lo que salió de esta silobolsa en pesajes de salida completados.',
+    )
+    cantidad_salidas = fields.Integer(
+        string='Pesajes de Salida',
+        compute='_compute_desembolsado',
+        store=True,
+    )
+    fecha_inicio_desembolsado = fields.Datetime(
+        string='Inicio de Desembolsado',
+        compute='_compute_desembolsado',
+        store=True,
+    )
+    fecha_vaciado = fields.Datetime(
+        string='Fecha de Vaciado',
+        readonly=True,
+        copy=False,
+        tracking=True,
+    )
+    saldo_kg = fields.Float(
+        string='Saldo (Kg)',
+        digits=(12, 2),
+        compute='_compute_saldo',
+        store=True,
+        help='Embolsado menos desembolsado. Una silobolsa vacía tiene saldo '
+             'cero aunque las dos cifras no coincidan.',
+    )
+    diferencia_kg = fields.Float(
+        string='Diferencia (Kg)',
+        digits=(12, 2),
+        compute='_compute_saldo',
+        store=True,
+        help='Desembolsado menos embolsado. Negativa: salió menos de lo que '
+             'entró (merma). Positiva: salió más. Es definitiva cuando la '
+             'silobolsa está vacía.',
+    )
+    diferencia_pct = fields.Float(
+        string='Diferencia (%)',
+        digits=(6, 2),
+        compute='_compute_saldo',
+        store=True,
+    )
     sitios_origen = fields.Char(
         string='Contenedores Origen',
         compute='_compute_sitios_origen',
@@ -121,6 +178,27 @@ class Silobolsa(models.Model):
             fechas = [f for f in confirmados.mapped('fecha') if f]
             rec.fecha_inicio = min(fechas) if fechas else False
             rec.fecha_fin_embolsado = max(fechas) if fechas else False
+
+    @api.depends('desembolsado_linea_ids.peso_kg',
+                 'desembolsado_linea_ids.pesaje_state',
+                 'desembolsado_linea_ids.fecha')
+    def _compute_desembolsado(self):
+        for rec in self:
+            salidas = rec.desembolsado_linea_ids.filtered(
+                lambda l: l.pesaje_state == 'completado')
+            rec.desembolsado_kg = sum(salidas.mapped('peso_kg'))
+            rec.cantidad_salidas = len(salidas)
+            fechas = [f for f in salidas.mapped('fecha') if f]
+            rec.fecha_inicio_desembolsado = min(fechas) if fechas else False
+
+    @api.depends('peso_total_kg', 'desembolsado_kg', 'state')
+    def _compute_saldo(self):
+        for rec in self:
+            diferencia = rec.desembolsado_kg - rec.peso_total_kg
+            rec.diferencia_kg = diferencia
+            rec.diferencia_pct = (
+                diferencia / rec.peso_total_kg * 100.0 if rec.peso_total_kg else 0.0)
+            rec.saldo_kg = 0.0 if rec.state == 'vaciado' else -diferencia
 
     @api.depends('viaje_ids.sitio_id', 'viaje_ids.state')
     def _compute_sitios_origen(self):
@@ -186,6 +264,60 @@ class Silobolsa(models.Model):
             if rec.state != 'cerrado':
                 raise UserError('Solo se pueden reabrir silobolsas cerradas.')
             rec.write({'state': 'abierto', 'fecha_cierre': False})
+
+    def _marcar_vacia(self, fecha=None, motivo=None):
+        """Pasa la silobolsa a Vacía y deja constancia de la diferencia."""
+        for rec in self:
+            if rec.state == 'vaciado':
+                continue
+            rec.write({
+                'state': 'vaciado',
+                'fecha_vaciado': fecha or fields.Datetime.now(),
+                'fecha_cierre': rec.fecha_cierre or fecha or fields.Datetime.now(),
+            })
+            rec.message_post(body=(
+                '%s. Embolsado: %.0f kg · Desembolsado: %.0f kg · '
+                'Diferencia: %+.0f kg (%+.2f%%).'
+            ) % (motivo or 'Silobolsa marcada vacía', rec.peso_total_kg,
+                 rec.desembolsado_kg, rec.diferencia_kg, rec.diferencia_pct))
+
+    def action_marcar_vacia(self):
+        for rec in self:
+            if rec.state == 'vaciado':
+                raise UserError('La silobolsa %s ya está vacía.' % rec.name)
+            if any(v.state == 'borrador' for v in rec.viaje_ids):
+                raise UserError(
+                    'La silobolsa %s tiene viajes de embolsado en borrador. '
+                    'Confírmelos o elimínelos antes de marcarla vacía.' % rec.name
+                )
+            pendientes = rec.desembolsado_linea_ids.filtered(
+                lambda l: l.pesaje_state in ('borrador', 'en_transito'))
+            if pendientes:
+                raise UserError(
+                    'La silobolsa %s tiene pesajes de salida sin terminar (%s). '
+                    'Complételos antes de marcarla vacía.' % (
+                        rec.name, ', '.join(pendientes.mapped('pesaje_id.name')))
+                )
+        self._marcar_vacia()
+
+    def action_deshacer_vaciado(self):
+        if not self.env.user.has_group('secadora_embolsado.group_embolsado_admin'):
+            raise UserError('Solo un administrador de embolsado puede deshacer el vaciado.')
+        for rec in self:
+            if rec.state != 'vaciado':
+                raise UserError('La silobolsa %s no está vacía.' % rec.name)
+            rec.write({'state': 'cerrado', 'fecha_vaciado': False})
+
+    def action_ver_salidas(self):
+        self.ensure_one()
+        return {
+            'name': 'Salidas de %s' % self.name,
+            'type': 'ir.actions.act_window',
+            'res_model': 'secadora.pesaje.origen.arroz',
+            'view_mode': 'list',
+            'views': [(False, 'list')],
+            'domain': [('silobolsa_id', '=', self.id)],
+        }
 
     def action_registrar_viaje(self):
         self.ensure_one()

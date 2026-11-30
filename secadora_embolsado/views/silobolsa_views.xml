@@ -27,6 +27,16 @@
                                 type="object"
                                 groups="secadora_embolsado.group_embolsado_admin"
                                 invisible="state != 'cerrado'"/>
+                        <button name="action_marcar_vacia"
+                                string="Marcar Vacía"
+                                type="object"
+                                confirm="¿Marcar esta silobolsa como vacía? Su saldo queda en cero y lo que falte o sobre frente a lo embolsado queda como diferencia."
+                                invisible="state == 'vaciado' or desembolsado_kg == 0"/>
+                        <button name="action_deshacer_vaciado"
+                                string="Deshacer Vaciado"
+                                type="object"
+                                groups="secadora_embolsado.group_embolsado_admin"
+                                invisible="state != 'vaciado'"/>
                         <field name="state" widget="statusbar"/>
                     </header>
                     <sheet>
@@ -36,6 +46,13 @@
                                     class="oe_stat_button"
                                     icon="fa-flask">
                                 <field name="analisis_count" widget="statinfo" string="Análisis"/>
+                            </button>
+                            <button name="action_ver_salidas"
+                                    type="object"
+                                    class="oe_stat_button"
+                                    icon="fa-truck"
+                                    invisible="cantidad_salidas == 0">
+                                <field name="cantidad_salidas" widget="statinfo" string="Salidas"/>
                             </button>
                         </div>
                         <div class="oe_title">
@@ -58,6 +75,31 @@
                                 <field name="stock_move_id" invisible="not stock_move_id"/>
                             </group>
                         </group>
+                        <group string="Embolsado vs. Desembolsado">
+                            <group>
+                                <field name="peso_total_kg" string="Embolsado (Kg)"/>
+                                <field name="desembolsado_kg"/>
+                                <field name="saldo_kg"
+                                       invisible="state == 'vaciado'"
+                                       decoration-danger="saldo_kg &lt; 0"/>
+                            </group>
+                            <group>
+                                <field name="fecha_inicio_desembolsado"
+                                       invisible="not fecha_inicio_desembolsado"/>
+                                <field name="fecha_vaciado" invisible="not fecha_vaciado"/>
+                                <field name="diferencia_kg"
+                                       invisible="desembolsado_kg == 0"
+                                       decoration-danger="diferencia_kg &lt; 0"/>
+                                <field name="diferencia_pct"
+                                       invisible="desembolsado_kg == 0"/>
+                            </group>
+                        </group>
+                        <div class="alert alert-warning" role="alert"
+                             invisible="state == 'vaciado' or saldo_kg &gt;= 0">
+                            Ya salió más arroz del que se embolsó. Si la
+                            silobolsa se terminó, márquela vacía para dejar la
+                            diferencia en firme.
+                        </div>
                         <notebook>
                             <page string="Viajes">
                                 <field name="viaje_ids" readonly="1">
@@ -72,6 +114,22 @@
                                         <field name="state" widget="badge"
                                                decoration-success="state == 'confirmado'"
                                                decoration-danger="state == 'cancelado'"/>
+                                    </list>
+                                </field>
+                            </page>
+                            <page string="Desembolsado">
+                                <field name="desembolsado_linea_ids" readonly="1">
+                                    <list>
+                                        <field name="fecha"/>
+                                        <field name="pesaje_id"/>
+                                        <field name="placa_texto"/>
+                                        <field name="tercero_id"/>
+                                        <field name="peso_kg" sum="Total"/>
+                                        <field name="queda_vacia"/>
+                                        <field name="pesaje_state" widget="badge"
+                                               decoration-success="pesaje_state == 'completado'"
+                                               decoration-warning="pesaje_state == 'en_transito'"
+                                               decoration-danger="pesaje_state == 'cancelado'"/>
                                     </list>
                                 </field>
                             </page>
@@ -108,14 +166,23 @@
                     <field name="name"/>
                     <field name="ubicacion" optional="show"/>
                     <field name="variedad_id" optional="show"/>
-                    <field name="peso_total_kg" sum="Total Kg"/>
+                    <field name="peso_total_kg" string="Embolsado (Kg)" sum="Total Kg"/>
+                    <field name="desembolsado_kg" sum="Total Desembolsado"/>
+                    <field name="saldo_kg" sum="Total Saldo"
+                           decoration-danger="saldo_kg &lt; 0"/>
+                    <field name="diferencia_kg" optional="show"
+                           invisible="state != 'vaciado'"/>
+                    <field name="diferencia_pct" optional="hide"
+                           invisible="state != 'vaciado'"/>
                     <field name="cantidad_viajes"/>
                     <field name="fecha_inicio"/>
                     <field name="fecha_fin_embolsado"/>
+                    <field name="fecha_vaciado" optional="hide"/>
                     <field name="humedad_ultima" optional="show"/>
                     <field name="state" widget="badge"
                            decoration-success="state == 'abierto'"
-                           decoration-info="state == 'cerrado'"/>
+                           decoration-info="state == 'cerrado'"
+                           decoration-muted="state == 'vaciado'"/>
                 </list>
             </field>
         </record>
@@ -140,6 +207,16 @@
                                 <div class="mt-1" style="font-size: 18px; font-weight: bold;">
                                     <field name="peso_total_kg" widget="float" digits="[12,0]"/> kg
                                 </div>
+                                <div t-if="record.desembolsado_kg.raw_value">
+                                    <t t-if="record.state.raw_value == 'vaciado'">
+                                        Salió <field name="desembolsado_kg" widget="float" digits="[12,0]"/> kg
+                                        · dif. <field name="diferencia_kg" widget="float" digits="[12,0]"/> kg
+                                    </t>
+                                    <t t-else="">
+                                        Salió <field name="desembolsado_kg" widget="float" digits="[12,0]"/> kg
+                                        · saldo <strong><field name="saldo_kg" widget="float" digits="[12,0]"/> kg</strong>
+                                    </t>
+                                </div>
                                 <div class="text-muted">
                                     <field name="cantidad_viajes"/> viajes
                                     <t t-if="record.humedad_ultima.raw_value">
@@ -158,6 +235,9 @@
                     </templates>
                     <field name="ubicacion"/>
                     <field name="peso_total_kg"/>
+                    <field name="desembolsado_kg"/>
+                    <field name="saldo_kg"/>
+                    <field name="diferencia_kg"/>
                     <field name="cantidad_viajes"/>
                     <field name="humedad_ultima"/>
                     <field name="fecha_inicio"/>
@@ -177,6 +257,9 @@
                     <field name="variedad_id"/>
                     <filter string="Abiertas" name="filter_abiertas" domain="[('state', '=', 'abierto')]"/>
                     <filter string="Cerradas" name="filter_cerradas" domain="[('state', '=', 'cerrado')]"/>
+                    <filter string="Con Arroz" name="filter_con_arroz" domain="[('state', '!=', 'vaciado'), ('peso_total_kg', '&gt;', 0)]"/>
+                    <filter string="En Desembolsado" name="filter_en_desembolsado" domain="[('state', '!=', 'vaciado'), ('desembolsado_kg', '&gt;', 0)]"/>
+                    <filter string="Vacías" name="filter_vacias" domain="[('state', '=', 'vaciado')]"/>
                     <group>
                         <filter string="Estado" name="group_state" context="{'group_by': 'state'}"/>
                         <filter string="Variedad" name="group_variedad" context="{'group_by': 'variedad_id'}"/>

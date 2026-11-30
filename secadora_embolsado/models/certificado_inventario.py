@@ -13,6 +13,12 @@ from odoo.tools.misc import file_path
 
 _logger = logging.getLogger(__name__)
 
+# El certificado es un documento de la operación colombiana: su "día" es el día
+# de Colombia, no el del servidor ni el del usuario que dispare el cálculo. El
+# cron corre como __system__, que no tiene tz, así que no se puede depender de
+# `self.env.user.tz` (ver `bascula.pesaje`, que fija la zona por lo mismo).
+TZ_OPERACION = 'America/Bogota'
+
 
 class CertificadoInventario(models.Model):
     """Certificado diario del arroz almacenado en las silobolsas.
@@ -45,7 +51,7 @@ class CertificadoInventario(models.Model):
     fecha = fields.Date(
         string='Fecha del Certificado',
         required=True,
-        default=fields.Date.context_today,
+        default=lambda self: self._hoy_operacion(),
         index=True,
         help='Fecha de corte: se cuenta todo lo embolsado hasta el final de este día.',
     )
@@ -95,6 +101,19 @@ class CertificadoInventario(models.Model):
         'Ya existe un certificado de inventarios para esa fecha.',
     )
 
+    @api.model
+    def _hoy_operacion(self):
+        """Fecha de hoy en la zona de la operación (Colombia).
+
+        El cron se dispara a las 02:00 UTC, que son las 9 pm del día ANTERIOR en
+        Colombia. Con la fecha del servidor el certificado quedaba fechado un día
+        adelante y, peor, con un corte en el futuro que se comía los viajes del
+        día siguiente.
+        """
+        return fields.Datetime.now().replace(tzinfo=pytz.utc).astimezone(
+            pytz.timezone(TZ_OPERACION)
+        ).date()
+
     @api.model_create_multi
     def create(self, vals_list):
         for vals in vals_list:
@@ -118,18 +137,26 @@ class CertificadoInventario(models.Model):
     def _get_datos_silobolsas(self):
         """Devuelve [(silobolsa, embolsado, desembolsado)] hasta la fecha de corte.
 
-        Solo entran las silobolsas con saldo distinto de cero. Hoy no existe
-        desembolsado en el sistema: cuando se implemente, basta con alimentar
-        el diccionario ``desembolsado`` desde ese modelo.
+        Solo entran las silobolsas que todavía tienen arroz: ni las vacías ni
+        las que ya sacaron todo lo embolsado. El desembolsado sale de las
+        líneas "Origen del arroz" de los pesajes de salida.
         """
         self.ensure_one()
-        # Corte al final del día en hora local, pasado a UTC (que es como se
-        # guardan los Datetime en la base).
-        tz = pytz.timezone(self.env.user.tz or 'America/Bogota')
+        # Corte al final del día en hora de Colombia, pasado a UTC (que es como
+        # se guardan los Datetime en la base).
+        tz = pytz.timezone(TZ_OPERACION)
         fin_dia_local = tz.localize(
             datetime.combine(self.fecha, time(23, 59, 59))
         )
         corte = fin_dia_local.astimezone(pytz.utc).replace(tzinfo=None)
+
+        # El cron corre a las 9 pm, así que el "fin del día" todavía está en el
+        # futuro: sin este tope, el certificado contaría viajes que aún no han
+        # ocurrido cuando se firma y se envía. Nunca se certifica más allá de
+        # ahora.
+        ahora = fields.Datetime.now()
+        if corte > ahora:
+            corte = ahora
 
         # sudo: el certificado debe ver TODOS los viajes de la compañía, aunque
         # lo dispare el cron o un usuario con acceso restringido.
@@ -146,15 +173,31 @@ class CertificadoInventario(models.Model):
             embolsado.setdefault(viaje.silobolsa_id, 0.0)
             embolsado[viaje.silobolsa_id] += viaje.peso_neto_kg
 
-        # Por ahora no hay desembolsado registrado en el sistema.
+        # Desembolsado: lo que salió de cada silobolsa en pesajes de salida ya
+        # completados (líneas "Origen del arroz" del pesaje), hasta el corte.
+        salidas = self.env['secadora.pesaje.origen.arroz'].sudo().search([
+            ('tipo_origen', '=', 'silobolsa'),
+            ('pesaje_state', '=', 'completado'),
+            ('fecha', '<=', corte),
+            ('company_id', '=', self.company_id.id),
+        ])
         desembolsado = {}
+        for salida in salidas:
+            desembolsado.setdefault(salida.silobolsa_id, 0.0)
+            desembolsado[salida.silobolsa_id] += salida.peso_kg
 
         datos = []
         for silobolsa in sorted(embolsado, key=lambda s: (s.name or '', s.id)):
             emb = embolsado.get(silobolsa, 0.0)
             des = desembolsado.get(silobolsa, 0.0)
-            saldo = emb - des
-            if abs(saldo) < 0.001:
+            # Una silobolsa vacía ya no tiene arroz, aunque lo desembolsado no
+            # haya dado exactamente lo embolsado (merma, humedad, báscula).
+            if (silobolsa.state == 'vaciado' and silobolsa.fecha_vaciado
+                    and silobolsa.fecha_vaciado <= corte):
+                continue
+            # Tampoco se certifica arroz que no existe: si ya salió todo lo
+            # embolsado (o más) y falta marcarla vacía, no entra.
+            if emb - des < 0.001:
                 continue
             datos.append((silobolsa, emb, des))
         return datos
@@ -326,7 +369,7 @@ class CertificadoInventario(models.Model):
     @api.model
     def _cron_certificado_diario(self):
         """Crea, calcula y envía el certificado del día. Corre a las 9 pm."""
-        hoy = fields.Date.context_today(self)
+        hoy = self._hoy_operacion()
         company = self._get_company_certificado()
 
         self = self.with_company(company)

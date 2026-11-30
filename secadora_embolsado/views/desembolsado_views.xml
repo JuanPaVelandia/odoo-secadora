@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <!-- Pesaje de salida: de dónde salió el arroz (desembolsado) -->
+        <record id="view_pesaje_form_inherit_desembolsado" model="ir.ui.view">
+            <field name="name">secadora.pesaje.form.inherit.desembolsado</field>
+            <field name="model">secadora.pesaje</field>
+            <field name="inherit_id" ref="bascula.view_secadora_pesaje_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='es_semilla']/../.." position="before">
+                    <group string="Origen del Arroz (Desembolsado)"
+                           invisible="direccion != 'salida'">
+                        <div class="text-muted" colspan="2">
+                            Indique de qué silobolsas o silos salió el arroz de
+                            este camión. Si cargó de un solo sitio, basta con
+                            escogerlo. Si cargó de varios, escriba los kilos de
+                            cada uno y deje UNA línea en cero: esa toma lo que
+                            falte del neto de la báscula.
+                        </div>
+                        <field name="origen_arroz_ids" nolabel="1" colspan="2"
+                               readonly="bloqueado">
+                            <list editable="bottom">
+                                <field name="sequence" widget="handle"/>
+                                <field name="tipo_origen"/>
+                                <field name="silobolsa_id"
+                                       invisible="tipo_origen != 'silobolsa'"
+                                       required="tipo_origen == 'silobolsa'"
+                                       options="{'no_create': True}"/>
+                                <field name="sitio_id"
+                                       invisible="tipo_origen != 'contenedor'"
+                                       required="tipo_origen == 'contenedor'"
+                                       options="{'no_create': True}"/>
+                                <field name="silobolsa_embolsado_kg" optional="hide"/>
+                                <field name="silobolsa_saldo_kg"
+                                       invisible="tipo_origen != 'silobolsa'"
+                                       decoration-danger="silobolsa_saldo_kg &lt; 0"/>
+                                <field name="kg_indicados"/>
+                                <field name="peso_kg" sum="Total"/>
+                                <field name="queda_vacia"
+                                       invisible="tipo_origen != 'silobolsa'"/>
+                                <field name="sin_descontar_kg" optional="show"
+                                       invisible="sin_descontar_kg == 0"
+                                       decoration-danger="sin_descontar_kg &gt; 0"/>
+                            </list>
+                        </field>
+                    </group>
+                </xpath>
+            </field>
+        </record>
+
+        <!-- Listado de salidas por origen (desembolsado) -->
+        <record id="view_pesaje_origen_arroz_list" model="ir.ui.view">
+            <field name="name">secadora.pesaje.origen.arroz.list</field>
+            <field name="model">secadora.pesaje.origen.arroz</field>
+            <field name="arch" type="xml">
+                <list string="Desembolsado" create="0" edit="0" delete="0">
+                    <field name="fecha"/>
+                    <field name="pesaje_id"/>
+                    <field name="placa_texto"/>
+                    <field name="tercero_id"/>
+                    <field name="tipo_origen"/>
+                    <field name="silobolsa_id"/>
+                    <field name="sitio_id" optional="show"/>
+                    <field name="peso_kg" sum="Total Kg"/>
+                    <field name="queda_vacia" optional="show"/>
+                    <field name="sin_descontar_kg" optional="hide"/>
+                    <field name="pesaje_state" widget="badge"
+                           decoration-success="pesaje_state == 'completado'"
+                           decoration-warning="pesaje_state == 'en_transito'"
+                           decoration-danger="pesaje_state == 'cancelado'"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="view_pesaje_origen_arroz_search" model="ir.ui.view">
+            <field name="name">secadora.pesaje.origen.arroz.search</field>
+            <field name="model">secadora.pesaje.origen.arroz</field>
+            <field name="arch" type="xml">
+                <search string="Desembolsado">
+                    <field name="pesaje_id"/>
+                    <field name="silobolsa_id"/>
+                    <field name="sitio_id"/>
+                    <filter string="Completados" name="filter_completados"
+                            domain="[('pesaje_state', '=', 'completado')]"/>
+                    <filter string="De Silobolsa" name="filter_silobolsa"
+                            domain="[('tipo_origen', '=', 'silobolsa')]"/>
+                    <filter string="De Silo / Contenedor" name="filter_contenedor"
+                            domain="[('tipo_origen', '=', 'contenedor')]"/>
+                    <filter string="Fecha" name="filter_fecha" date="fecha"/>
+                    <group>
+                        <filter string="Silobolsa" name="group_silobolsa"
+                                context="{'group_by': 'silobolsa_id'}"/>
+                        <filter string="Silo / Contenedor" name="group_sitio"
+                                context="{'group_by': 'sitio_id'}"/>
+                        <filter string="Pesaje" name="group_pesaje"
+                                context="{'group_by': 'pesaje_id'}"/>
+                        <filter string="Día" name="group_dia"
+                                context="{'group_by': 'fecha:day'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+        <record id="action_pesaje_origen_arroz" model="ir.actions.act_window">
+            <field name="name">Desembolsado</field>
+            <field name="res_model">secadora.pesaje.origen.arroz</field>
+            <field name="view_mode">list</field>
+            <field name="context">{'search_default_filter_completados': 1}</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    Todavía no hay arroz desembolsado
+                </p>
+                <p>
+                    El desembolsado se registra en el pesaje de salida, en la
+                    sección "Origen del Arroz": ahí se escoge de qué silobolsas
+                    o silos cargó el camión.
+                </p>
+            </field>
+        </record>
+
+    </data>
+</odoo>

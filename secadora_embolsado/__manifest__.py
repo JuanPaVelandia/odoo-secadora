@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Embolsado en Silobolsas',
-    'version': '19.0.3.4.0',
+    'version': '19.0.3.5.0',
     'category': 'Operations',
     'summary': 'Registro de llenado de silobolsas con arroz en proceso',
     'description': """
@@ -16,6 +16,7 @@
         - Consumo del insumo silobolsa del inventario al llenar cada bolsa
         - Análisis de laboratorio por secciones del silobolsa
         - Estimación de peso seco (doble descuento) en contenedores configurados
+        - Desembolsado desde el pesaje de salida (varias silobolsas y silos), con saldo y diferencia por silobolsa
         - Certificado diario de inventarios en PDF, firmado y enviado por correo
     """,
     'author': 'Secadora La Gran Colombia S.A.S',
@@ -34,6 +35,7 @@
         'views/posicion_arroz_views.xml',
         'views/analisis_lab_views.xml',
         'views/certificado_inventario_views.xml',
+        'views/desembolsado_views.xml',
         'report/certificado_inventario_report.xml',
         'wizard/registrar_viaje_wizard_views.xml',
         'views/menu_views.xml',
