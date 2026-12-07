@@ -1,5 +1,5 @@
 from odoo.tests.common import TransactionCase
-from odoo.exceptions import ValidationError
+from odoo.exceptions import UserError, ValidationError
 
 
 class TestMaintenanceCost(TransactionCase):
@@ -86,6 +86,15 @@ class TestMaintenanceCost(TransactionCase):
             'supplier_rank': 1,
         }
         cls.partner = cls._crear_partner_de_prueba(partner_vals)
+        # En bases donde la cuenta por pagar por defecto quedó archivada
+        # (pasa en la de pruebas) ninguna factura publica: se le da al
+        # proveedor una cuenta por pagar vigente de la compañía.
+        cuenta_por_pagar = cls.env['account.account'].search([
+            ('account_type', '=', 'liability_payable'),
+            ('company_ids', 'in', cls.env.company.id),
+        ], limit=1)
+        if cuenta_por_pagar:
+            cls.partner.property_account_payable_id = cuenta_por_pagar
 
         # Equipo de mantenimiento
         cls.category = cls.env.ref(
@@ -875,6 +884,128 @@ class TestMaintenanceCost(TransactionCase):
             sum(costos.mapped('amount')),
             costo.move_line_id.price_total, places=2,
             msg='El reparto no cuadra con el total de la línea.')
+
+    # --- Modal "Repartir entre equipos" ---
+
+    def _equipo_extra(self, nombre):
+        return self.env['maintenance.equipment'].create({
+            'name': nombre,
+            'category_id': self.category.id,
+        })
+
+    def _abrir_reparto(self, factura, **valores):
+        Wizard = self.env['maintenance.invoice.split.wizard'].with_context(
+            default_move_id=factura.id)
+        return Wizard.create(dict(Wizard.default_get(list(Wizard._fields)), **valores))
+
+    def test_modal_reparte_en_partes_iguales(self):
+        """Tres equipos en partes iguales: tercios que cierran en 100%."""
+        equipos = self.equipment + self._equipo_extra('Horno A') + self._equipo_extra('Horno B')
+        factura = self._factura_maquinaria_multilinea('2026-09-01', lineas=2)
+        factura.action_post()
+
+        modal = self._abrir_reparto(factura, modo='iguales', line_ids=[
+            (0, 0, {'equipment_id': e.id}) for e in equipos])
+        modal.action_aplicar()
+
+        factura.invalidate_recordset()
+        costos = factura.maintenance_cost_line_ids
+        self.assertEqual(len(costos), 6, 'Dos líneas por tres equipos.')
+        for ml in factura.invoice_line_ids:
+            suyos = costos.filtered(lambda c: c.move_line_id == ml)
+            self.assertEqual(suyos.equipment_id, equipos)
+            self.assertAlmostEqual(sum(suyos.mapped('percentage')), 100.0, places=4)
+        self.assertEqual(factura.maintenance_pending_count, 0)
+        self.assertFalse(factura.maintenance_equipment_id)
+        self.assertTrue(factura.maintenance_reparto_resumen)
+
+    def test_modal_reparte_por_monto(self):
+        """Se escribe la plata y el porcentaje sale solo."""
+        equipo2 = self._equipo_extra('Horno C')
+        factura = self._factura_maquinaria_multilinea(
+            '2026-09-02', lineas=1, precio=500000.0)
+        factura.action_post()
+        total = factura.invoice_line_ids.price_total
+
+        modal = self._abrir_reparto(factura, modo='monto', line_ids=[
+            (0, 0, {'equipment_id': self.equipment.id, 'amount': total * 0.7}),
+            (0, 0, {'equipment_id': equipo2.id, 'amount': total * 0.3}),
+        ])
+        modal.action_aplicar()
+
+        factura.invalidate_recordset()
+        costos = factura.maintenance_cost_line_ids
+        por_equipo = {c.equipment_id: c for c in costos}
+        self.assertAlmostEqual(por_equipo[self.equipment].percentage, 70.0, places=4)
+        self.assertAlmostEqual(por_equipo[equipo2].amount, total * 0.3, places=2)
+
+    def test_modal_no_deja_reparto_incompleto(self):
+        """Si falta plata por repartir, no aplica."""
+        factura = self._factura_maquinaria_multilinea(
+            '2026-09-03', lineas=1, precio=500000.0)
+        factura.action_post()
+        modal = self._abrir_reparto(factura, modo='monto', line_ids=[
+            (0, 0, {'equipment_id': self.equipment.id, 'amount': 100000.0}),
+        ])
+        with self.assertRaises(UserError):
+            modal.action_aplicar()
+
+    def test_modal_reemplaza_el_reparto_anterior(self):
+        """Aplicar de nuevo cambia el reparto, no lo acumula."""
+        equipo2 = self._equipo_extra('Horno D')
+        equipo3 = self._equipo_extra('Horno E')
+        factura = self._factura_maquinaria_multilinea('2026-09-04', lineas=1)
+        factura.action_post()
+        self._abrir_reparto(factura, modo='iguales', line_ids=[
+            (0, 0, {'equipment_id': self.equipment.id}),
+            (0, 0, {'equipment_id': equipo2.id}),
+        ]).action_aplicar()
+
+        # Al reabrir, el modal trae lo que hay.
+        modal = self._abrir_reparto(factura)
+        self.assertEqual(modal.line_ids.equipment_id, self.equipment + equipo2)
+        self.assertEqual(modal.modo, 'iguales')
+
+        modal.line_ids.filtered(lambda l: l.equipment_id == self.equipment).unlink()
+        modal.write({'line_ids': [(0, 0, {'equipment_id': equipo3.id})]})
+        modal.action_aplicar()
+
+        factura.invalidate_recordset()
+        costos = factura.maintenance_cost_line_ids
+        self.assertEqual(costos.equipment_id, equipo2 + equipo3)
+        self.assertEqual(sorted(costos.mapped('percentage')), [50.0, 50.0])
+        self.assertEqual(
+            factura.maintenance_equipment_line_ids.equipment_id, equipo2 + equipo3)
+
+    def test_modal_ot_general_y_ot_por_equipo(self):
+        """La OT general aplica a todos menos al que trae la suya."""
+        equipo2 = self._equipo_extra('Horno F')
+        otra_ot = self.env['maintenance.request'].create({'name': 'OT del horno F'})
+        factura = self._factura_maquinaria_multilinea('2026-09-05', lineas=1)
+        factura.action_post()
+        self._abrir_reparto(
+            factura, modo='iguales', request_id=self.request.id, line_ids=[
+                (0, 0, {'equipment_id': self.equipment.id}),
+                (0, 0, {'equipment_id': equipo2.id, 'request_id': otra_ot.id}),
+            ]).action_aplicar()
+
+        por_equipo = {c.equipment_id: c for c in factura.maintenance_cost_line_ids}
+        self.assertEqual(por_equipo[self.equipment].request_id, self.request)
+        self.assertEqual(por_equipo[equipo2].request_id, otra_ot)
+
+    def test_modal_sin_equipos_deja_la_factura_pendiente(self):
+        """Aplicar sin filas quita la asignación sin perder los costos."""
+        factura = self._factura_maquinaria_multilinea('2026-09-06', lineas=2)
+        factura.action_post()
+        factura.maintenance_equipment_id = self.equipment
+
+        modal = self._abrir_reparto(factura)
+        modal.line_ids.unlink()
+        modal.action_aplicar()
+
+        factura.invalidate_recordset()
+        self.assertEqual(len(factura.maintenance_cost_line_ids), 2)
+        self.assertEqual(factura.maintenance_pending_count, 2)
 
     def test_buscar_facturas_pendientes(self):
         """El filtro 'Pendientes por asignar' debe encontrar la factura."""

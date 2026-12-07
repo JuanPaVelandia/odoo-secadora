@@ -1,6 +1,6 @@
 {
     'name': 'Mantenimiento - Enlace con Facturas de Compra',
-    'version': '19.0.7.13.0',
+    'version': '19.0.7.14.0',
     'category': 'Maintenance',
     'summary': 'Asocia líneas de factura de compra a equipos y órdenes de mantenimiento',
     'description': """
@@ -28,6 +28,7 @@
         'data/sequence_data.xml',
         'data/config_parameter_data.xml',
         'data/equipment_category_data.xml',
+        'wizard/repartir_factura_views.xml',
         'views/account_move_views.xml',
         'views/maintenance_equipment_views.xml',
         'views/maintenance_request_views.xml',

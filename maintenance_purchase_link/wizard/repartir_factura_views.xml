@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_maintenance_invoice_split_wizard_form" model="ir.ui.view">
+        <field name="name">maintenance.invoice.split.wizard.form</field>
+        <field name="model">maintenance.invoice.split.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Repartir entre equipos">
+                <field name="move_id" invisible="1"/>
+                <field name="currency_id" invisible="1"/>
+                <field name="detalle_distinto" invisible="1"/>
+                <field name="percentage_remaining" invisible="1"/>
+                <field name="completo" invisible="1"/>
+
+                <!-- Qué se está repartiendo: de quién es, qué decía el
+                     mensaje y cuánta plata es. -->
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div>
+                        <div class="fw-bold">
+                            <field name="partner_id" readonly="1"
+                                   options="{'no_open': True}"/>
+                        </div>
+                        <div class="text-muted">
+                            <field name="move_name" readonly="1"/>
+                        </div>
+                        <div class="fst-italic mt-1"
+                             invisible="not x_whatsapp_mensaje">
+                            <field name="x_whatsapp_mensaje" readonly="1"/>
+                        </div>
+                    </div>
+                    <div class="text-end">
+                        <div class="text-muted">Total a repartir</div>
+                        <h2 class="mb-0">
+                            <field name="amount_total" readonly="1"/>
+                        </h2>
+                    </div>
+                </div>
+
+                <div class="alert alert-info" role="alert"
+                     invisible="not detalle_distinto">
+                    Esta factura tiene líneas repartidas de forma distinta
+                    entre sí. Aquí se muestra el total por equipo; al aplicar,
+                    todas las líneas quedan con este mismo reparto.
+                </div>
+
+                <group>
+                    <field name="modo" widget="radio"
+                           options="{'horizontal': true}"/>
+                    <field name="request_id"
+                           domain="[('stage_id.done', '=', False)]"
+                           placeholder="La misma para todos los equipos (opcional)"/>
+                </group>
+
+                <div class="text-muted mb-2" invisible="modo != 'iguales'">
+                    Agregue los equipos: el total se divide por igual entre ellos.
+                </div>
+                <div class="text-muted mb-2" invisible="modo != 'monto'">
+                    Escriba cuánto le toca a cada equipo. Cada equipo nuevo
+                    arranca con lo que falta por repartir.
+                </div>
+                <div class="text-muted mb-2" invisible="modo != 'porcentaje'">
+                    Escriba el porcentaje de cada equipo; deben sumar 100%.
+                </div>
+
+                <field name="line_ids" nolabel="1"
+                       context="{'default_amount': amount_remaining,
+                                 'default_percentage': percentage_remaining}">
+                    <list editable="bottom">
+                        <field name="equipment_id" required="1"
+                               options="{'no_create': True}"/>
+                        <field name="request_id" optional="hide"
+                               domain="[('stage_id.done', '=', False),
+                                        '|', ('equipment_id', '=', equipment_id),
+                                             ('equipment_id', '=', False)]"/>
+                        <field name="percentage" force_save="1"
+                               readonly="parent.modo != 'porcentaje'"
+                               sum="Total %"/>
+                        <field name="amount" force_save="1"
+                               readonly="parent.modo != 'monto'"
+                               sum="Repartido"/>
+                        <field name="currency_id" column_invisible="1"/>
+                    </list>
+                </field>
+
+                <div class="alert alert-warning mt-3 mb-0" role="alert"
+                     invisible="not line_ids or amount_remaining == 0">
+                    Falta por repartir
+                    <strong><field name="amount_remaining" readonly="1"/></strong>
+                </div>
+                <div class="alert alert-danger mt-3 mb-0" role="alert"
+                     invisible="amount_excess == 0">
+                    El reparto se pasa del total por
+                    <strong><field name="amount_excess" readonly="1"/></strong>
+                </div>
+                <div class="alert alert-success mt-3 mb-0" role="alert"
+                     invisible="not completo">
+                    Reparto completo.
+                </div>
+                <div class="text-muted mt-3" invisible="line_ids">
+                    Sin equipos: al aplicar, la factura queda sin asignar.
+                </div>
+
+                <footer>
+                    <button name="action_aplicar" type="object"
+                            string="Aplicar reparto" class="btn-primary"
+                            data-hotkey="q"/>
+                    <button string="Cancelar" class="btn-secondary"
+                            special="cancel" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+</odoo>

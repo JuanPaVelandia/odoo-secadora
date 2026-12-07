@@ -75,7 +75,8 @@ class MaintenanceInvoiceEquipment(models.Model):
                     ('equipment_id', '!=', False),
                 ]).mapped('percentage')
             )
-            if total > 100.0:
+            # Con margen: un reparto en tercios suma 100.00000000000001.
+            if total > 100.0 + 1e-6:
                 raise ValidationError(_(
                     'La suma de porcentajes de equipos en la factura '
                     '"%(invoice)s" excede el 100%% (actual: %(total).1f%%).',

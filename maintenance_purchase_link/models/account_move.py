@@ -1,6 +1,7 @@
 import operator
 
-from odoo import api, fields, models
+from odoo import api, fields, models, _
+from odoo.exceptions import UserError
 
 # Operadores admitidos al buscar por número de costos pendientes.
 OPERADORES = {
@@ -48,7 +49,7 @@ class AccountMove(models.Model):
         inverse='_inverse_maintenance_equipment_id',
         help='Equipo al que se imputa toda la factura. Si el costo está '
              'repartido entre varios equipos se muestra vacío; en ese caso '
-             'el reparto se edita en la pestaña Mantenimiento de la factura.',
+             'el reparto se edita con "Repartir entre varios equipos".',
     )
     maintenance_request_id = fields.Many2one(
         'maintenance.request',
@@ -56,6 +57,11 @@ class AccountMove(models.Model):
         compute='_compute_maintenance_assignment',
         inverse='_inverse_maintenance_request_id',
         help='Orden de trabajo a la que se imputa toda la factura.',
+    )
+    maintenance_reparto_resumen = fields.Char(
+        string='Reparto',
+        compute='_compute_maintenance_assignment',
+        help='Cómo está repartida la factura cuando va a varios equipos.',
     )
 
     @api.depends('maintenance_equipment_line_ids.equipment_id',
@@ -73,6 +79,12 @@ class AccountMove(models.Model):
             ots = lineas.request_id
             move.maintenance_equipment_id = equipos if len(equipos) == 1 else False
             move.maintenance_request_id = ots if len(ots) == 1 else False
+            # Con reparto la columna Equipo queda vacía: sin este resumen la
+            # factura parecería sin asignar.
+            move.maintenance_reparto_resumen = ' · '.join(
+                '%s %g%%' % (l.equipment_id.display_name, round(l.percentage, 1))
+                for l in lineas if l.equipment_id
+            ) if len(equipos) > 1 else False
 
     def _inverse_maintenance_equipment_id(self):
         """Asignar un equipo único a la factura completa."""
@@ -324,6 +336,105 @@ class AccountMove(models.Model):
                     vals_list.append(dict(valores, move_line_id=ml.id))
             if vals_list:
                 CostLine.create(vals_list)
+
+    def _lineas_reparto_mantenimiento(self):
+        """Líneas de la factura cuyo costo se reparte entre equipos.
+
+        Publicada, son las que ya tienen costo de mantenimiento. En borrador
+        los costos aún no existen y se toman todas las de producto, que es a
+        las que bajará la asignación al publicar.
+        """
+        self.ensure_one()
+        costos = self.env['maintenance.equipment.cost.line'].sudo().search(
+            [('move_id', '=', self.id)])
+        return costos.move_line_id or self.sudo().invoice_line_ids.filtered(
+            lambda l: l.display_type == 'product')
+
+    def _aplicar_reparto_mantenimiento(self, reparto, request_id=False):
+        """Dejar la factura repartida exactamente como dice `reparto`.
+
+        `reparto` es una lista de (equipo, porcentaje, orden de trabajo). A
+        diferencia de `_propagate_equipment_to_lines`, que solo agrega, esto
+        REEMPLAZA: es lo que se espera de un modal donde se ve el reparto
+        completo y se le da Aplicar. Una lista vacía deja la factura sin
+        asignar; `request_id` es la orden general, que en ese caso se conserva
+        en los costos.
+
+        sudo por la misma razón que la propagación: los equipos pueden ser de
+        una compañía que el usuario no tiene activa.
+        """
+        self.ensure_one()
+        CostLine = self.env['maintenance.equipment.cost.line'].sudo()
+        Asignacion = self.env['maintenance.invoice.equipment'].sudo()
+
+        costos = CostLine.search([('move_id', '=', self.id)])
+        lineas_factura = costos.move_line_id
+        # La OT que cada línea tenía puesta a mano se conserva para las filas
+        # del reparto que no traen una propia.
+        ot_por_linea = {}
+        for ml in lineas_factura:
+            ots = costos.filtered(lambda c: c.move_line_id == ml).request_id
+            ot_por_linea[ml.id] = ots.id if len(ots) == 1 else False
+        costos.unlink()
+
+        vals_list = []
+        for ml in lineas_factura:
+            ot_linea = ot_por_linea[ml.id]
+            if not reparto:
+                # Sin equipos la línea vuelve a quedar pendiente por asignar.
+                vals_list.append({
+                    'move_line_id': ml.id,
+                    'request_id': request_id or ot_linea,
+                })
+                continue
+            for equipo_id, porcentaje, ot_id in reparto:
+                vals_list.append({
+                    'move_line_id': ml.id,
+                    'equipment_id': equipo_id,
+                    'percentage': porcentaje,
+                    'request_id': ot_id or ot_linea,
+                })
+        if vals_list:
+            CostLine.create(vals_list)
+
+        # La tabla de la factura refleja el mismo reparto: de ahí salen el
+        # equipo y la OT que muestra la lista de "Facturas por asignar".
+        Asignacion.search([('move_id', '=', self.id)]).unlink()
+        if reparto:
+            Asignacion.create([{
+                'move_id': self.id,
+                'equipment_id': equipo_id,
+                'percentage': porcentaje,
+                'request_id': ot_id,
+            } for equipo_id, porcentaje, ot_id in reparto])
+        elif request_id:
+            Asignacion.create({
+                'move_id': self.id,
+                'request_id': request_id,
+                'percentage': 100.0,
+            })
+        # Los costos se reescribieron por fuera de los campos de la factura:
+        # sin esto seguiría mostrando el reparto anterior desde la caché.
+        self.invalidate_recordset()
+
+    def action_repartir_mantenimiento(self):
+        """Abrir el modal para repartir la factura entre varios equipos."""
+        self.ensure_one()
+        if self.state == 'posted' and not self.env[
+                'maintenance.equipment.cost.line'].sudo().search_count(
+                    [('move_id', '=', self.id)], limit=1):
+            raise UserError(_(
+                'Esta factura no tiene costos de mantenimiento para repartir: '
+                'ninguna de sus líneas es de Maquinaria, o es anterior a la '
+                'fecha desde la que los costos salen de facturas.'))
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Repartir entre equipos'),
+            'res_model': 'maintenance.invoice.split.wizard',
+            'view_mode': 'form',
+            'target': 'new',
+            'context': {'default_move_id': self.id},
+        }
 
     def action_abrir_asignacion(self):
         """Abrir la pantalla de asignación de esta factura.
