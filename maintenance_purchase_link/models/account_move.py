@@ -60,7 +60,7 @@ class AccountMove(models.Model):
     )
     maintenance_reparto_resumen = fields.Char(
         string='Reparto',
-        compute='_compute_maintenance_assignment',
+        compute='_compute_maintenance_reparto_resumen',
         help='Cómo está repartida la factura cuando va a varios equipos.',
     )
 
@@ -79,12 +79,39 @@ class AccountMove(models.Model):
             ots = lineas.request_id
             move.maintenance_equipment_id = equipos if len(equipos) == 1 else False
             move.maintenance_request_id = ots if len(ots) == 1 else False
-            # Con reparto la columna Equipo queda vacía: sin este resumen la
-            # factura parecería sin asignar.
+
+    @api.depends('maintenance_cost_line_ids.equipment_id',
+                 'maintenance_cost_line_ids.amount',
+                 'maintenance_equipment_line_ids.equipment_id',
+                 'maintenance_equipment_line_ids.percentage')
+    def _compute_maintenance_reparto_resumen(self):
+        """A qué equipos se fue la factura cuando son varios, y cuánto.
+
+        Con reparto la columna Equipo queda vacía: sin este resumen la factura
+        parecería sin asignar. Sale de los costos reales —así también lo
+        muestran las facturas repartidas desde el detalle por línea— y, en
+        borrador, de la tabla de la factura, que es lo único que hay.
+        """
+        for move in self:
+            costos = move.sudo().maintenance_cost_line_ids.filtered('equipment_id')
+            partes = []
+            if costos:
+                total = sum(costos.mapped('amount'))
+                for equipo in costos.equipment_id:
+                    monto = sum(costos.filtered(
+                        lambda c: c.equipment_id == equipo).mapped('amount'))
+                    partes.append(
+                        (equipo, monto * 100.0 / total if total else 0.0))
+            else:
+                partes = [
+                    (l.equipment_id, l.percentage)
+                    for l in move.sudo().maintenance_equipment_line_ids
+                    if l.equipment_id
+                ]
             move.maintenance_reparto_resumen = ' · '.join(
-                '%s %g%%' % (l.equipment_id.display_name, round(l.percentage, 1))
-                for l in lineas if l.equipment_id
-            ) if len(equipos) > 1 else False
+                '%s %g%%' % (equipo.display_name, round(porcentaje, 1))
+                for equipo, porcentaje in partes
+            ) if len(partes) > 1 else False
 
     def _inverse_maintenance_equipment_id(self):
         """Asignar un equipo único a la factura completa."""
