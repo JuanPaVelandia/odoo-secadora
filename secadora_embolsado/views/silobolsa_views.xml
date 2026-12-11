@@ -165,7 +165,8 @@
                 <list string="Silobolsas">
                     <field name="name"/>
                     <field name="ubicacion" optional="show"/>
-                    <field name="variedad_id" optional="show"/>
+                    <field name="notas" string="Observaciones" optional="show"/>
+                    <field name="variedad_id" optional="hide"/>
                     <field name="peso_total_kg" string="Embolsado (Kg)" sum="Total Kg"/>
                     <field name="desembolsado_kg" sum="Total Desembolsado"/>
                     <field name="saldo_kg" sum="Total Saldo"
