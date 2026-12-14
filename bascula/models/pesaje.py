@@ -6,6 +6,7 @@ import re
 import pytz
 from odoo import models, fields, api
 from odoo.exceptions import UserError, ValidationError
+from odoo.addons.secadora_maestros.models.cosecha import _norm as _norm_cosecha
 
 _logger = logging.getLogger(__name__)
 
@@ -195,9 +196,10 @@ class SecadoraPesaje(models.Model):
         index=True,
         domain=lambda self: self.env['account.analytic.account']._secadora_dominio_cosecha(),
         help='Cosecha a la que pertenece el arroz que viene de una finca. Se '
-             'propone por la fecha (julio a diciembre: secano del año; enero a '
-             'junio: riego del año anterior) y se puede corregir. Con el lote '
-             'define las hectáreas sembradas para el rendimiento.',
+             'propone la cosecha predeterminada (parámetro del sistema '
+             '"bascula.cosecha_predeterminada", hoy 2026 riego) y se puede '
+             'corregir. Con el lote define las hectáreas sembradas para el '
+             'rendimiento.',
     )
     carga_mixta = fields.Boolean(
         string='Carga Mixta',
@@ -370,7 +372,12 @@ class SecadoraPesaje(models.Model):
 
     @api.depends('fecha', 'origen_id')
     def _compute_cosecha_id(self):
+        # Se propone una cosecha fija (la que se está recibiendo), no la que
+        # saldría por la fecha. Se cambia en Ajustes > Parámetros del sistema
+        # sin desplegar. Si el nombre no existe, se vuelve a la regla por fecha.
         Cuenta = self.env['account.analytic.account']
+        nombre = self.env['ir.config_parameter'].sudo().get_param(
+            'bascula.cosecha_predeterminada', '2026 riego')
         por_nombre = None
         for rec in self:
             if rec.origen_id.tipo != 'finca' or not rec.fecha:
@@ -378,7 +385,9 @@ class SecadoraPesaje(models.Model):
                 continue
             if por_nombre is None:
                 por_nombre = Cuenta._secadora_cosechas_por_nombre()
-            rec.cosecha_id = Cuenta._secadora_cosecha_por_fecha(rec.fecha, por_nombre)
+            rec.cosecha_id = (
+                por_nombre.get(_norm_cosecha(nombre))
+                or Cuenta._secadora_cosecha_por_fecha(rec.fecha, por_nombre))
 
     @api.model_create_multi
     def create(self, vals_list):
