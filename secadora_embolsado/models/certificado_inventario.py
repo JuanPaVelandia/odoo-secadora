@@ -249,6 +249,11 @@ class CertificadoInventario(models.Model):
     def _get_certificante_cc(self):
         return self._get_param('certificado_certificante_cc', '74.750.290')
 
+    def _get_nombre_secadora(self):
+        # Nombre comercial, sin la razón social (S.A.S): así salían los
+        # certificados hechos a mano.
+        return self._get_param('certificado_nombre_secadora', 'SECADORA LA GRAN COLOMBIA')
+
     def _get_firmante_nombre(self):
         return self._get_param('certificado_firmante_nombre', 'Juan Pablo Velandia Cala')
 
@@ -323,11 +328,12 @@ class CertificadoInventario(models.Model):
                 '<p>Adjunto el certificado de inventarios de arroz paddy seco almacenado '
                 'en nuestras silobolsas con corte al <strong>%s</strong>.</p>'
                 '<p>Saldo total: <strong>%s kgs</strong> en %s silobolsas.</p>'
-                '<p>Cordialmente,<br/>Secadora La Gran Colombia S.A.S</p>'
+                '<p>Cordialmente,<br/>%s</p>'
                 % (
                     fecha_txt,
                     '{:,.0f}'.format(rec.total_saldo_kg).replace(',', '.'),
                     rec.cantidad_silobolsas,
+                    rec._get_nombre_secadora().title(),
                 )
             )
 

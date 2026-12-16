@@ -46,7 +46,7 @@
                             <div style="text-align: center; margin-bottom: 22px;">
                                 <div style="font-size: 13px;"><strong t-esc="o._get_certificante_nombre()"/></div>
                                 <div style="font-size: 13px;"><strong>CC <t t-esc="o._get_certificante_cc()"/></strong></div>
-                                <div style="font-size: 12px; margin-top: 20px;"><strong t-esc="(o.company_id or o.env.company).name"/></div>
+                                <div style="font-size: 12px; margin-top: 20px;"><strong t-esc="o._get_nombre_secadora()"/></div>
                                 <div style="font-size: 12px; margin-top: 20px;"><strong>CERTIFICA:</strong></div>
                             </div>
 
