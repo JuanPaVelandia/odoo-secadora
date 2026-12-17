@@ -39,6 +39,32 @@ class Silobolsa(models.Model):
         string='Variedad',
         index=True,
     )
+
+    # --- Ubicación en el layout del patio (mapa de desembolsado) ---
+    bloque_layout = fields.Selection([
+        ('p2b', 'Patio 2 Bloque B'),
+        ('p1b', 'Patio 1 Bloque B'),
+        ('p2a', 'Patio 2 Bloque A'),
+        ('p1a', 'Patio 1 Bloque A'),
+    ], string='Patio / Bloque', index=True,
+        help='Dónde está la silobolsa en el layout del patio. Vacío: no sale '
+             'en el mapa (queda en "Sin ubicar").')
+    orden_layout = fields.Integer(
+        string='Orden en el Bloque',
+        help='Posición de izquierda a derecha dentro del bloque (la de más a '
+             'la izquierda es la primera que se embolsó).',
+    )
+    custodia = fields.Selection([
+        ('titulos', 'Custodiada por títulos'),
+        ('excedente', 'Excedente / garantía'),
+    ], string='Custodia', index=True)
+    sentido_desembolsado = fields.Selection([
+        ('desde_final', 'Desde el final (lo normal)'),
+        ('desde_inicio', 'Desde el inicio'),
+    ], string='Sentido del Desembolsado', default='desde_final', required=True,
+        help='Desde el final: se saca primero lo último que se embolsó (de '
+             'arriba hacia abajo en el layout). Desde el inicio: al revés.')
+
     viaje_ids = fields.One2many(
         'secadora.embolsado.viaje',
         'silobolsa_id',

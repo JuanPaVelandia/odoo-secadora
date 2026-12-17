@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="secadora_embolsado.MapaDesembolsado">
+        <div class="o_mapa_desembolsado o_action">
+            <div class="o_mapa_header">
+                <h2 class="m-0">Mapa de desembolsado</h2>
+                <button class="btn btn-secondary btn-sm" t-on-click="() => this.cargar()">
+                    <i class="fa fa-refresh me-1"/>Actualizar
+                </button>
+            </div>
+
+            <div t-if="state.loading and !state.data" class="p-4 text-muted">Cargando…</div>
+            <t t-if="state.data">
+                <t t-set="tot" t-value="state.data.totales"/>
+                <div class="o_mapa_kpis">
+                    <div class="o_mapa_kpi"><span>Embolsado</span><strong><t t-esc="ton(tot.embolsado_kg)"/> t</strong></div>
+                    <div class="o_mapa_kpi"><span>Desembolsado</span><strong><t t-esc="ton(tot.desembolsado_kg)"/> t</strong></div>
+                    <div class="o_mapa_kpi"><span>Saldo en patio</span><strong><t t-esc="ton(tot.saldo_kg)"/> t</strong></div>
+                    <div class="o_mapa_kpi"><span>Silobolsas</span><strong><t t-esc="tot.silobolsas"/></strong>
+                        <small><t t-esc="tot.en_curso"/> en curso · <t t-esc="tot.vacias"/> vacías</small></div>
+                    <div class="o_mapa_kpi"><span>Mula coincide</span>
+                        <strong t-if="pctCoinciden !== null"><t t-esc="pctCoinciden"/> %</strong>
+                        <strong t-else="">—</strong>
+                        <small><t t-esc="tot.coinciden"/> de <t t-esc="tot.muestras"/> muestras · <t t-esc="tot.camiones"/> camiones</small></div>
+                </div>
+
+                <div class="o_mapa_cuerpo">
+                    <div class="o_mapa_patio">
+                        <div class="o_mapa_bloques">
+                            <div t-foreach="state.data.bloques" t-as="bloque" t-key="bloque.codigo" class="o_mapa_bloque">
+                                <div class="o_mapa_bloque_nombre"><t t-esc="bloque.nombre"/></div>
+                                <div class="o_mapa_fila">
+                                    <t t-foreach="bloque.silobolsas" t-as="sb" t-key="sb.id">
+                                        <t t-call="secadora_embolsado.MapaDesembolsado.Barra"/>
+                                    </t>
+                                    <div t-if="!bloque.silobolsas.length" class="text-muted small">Sin silobolsas</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div t-if="state.data.sin_ubicar.length" class="o_mapa_bloque o_mapa_sin_ubicar">
+                            <div class="o_mapa_bloque_nombre">Sin ubicar en el layout
+                                <small class="text-muted">(asígneles patio y bloque en la ficha)</small></div>
+                            <div class="o_mapa_fila">
+                                <t t-foreach="state.data.sin_ubicar" t-as="sb" t-key="sb.id">
+                                    <t t-call="secadora_embolsado.MapaDesembolsado.Barra"/>
+                                </t>
+                            </div>
+                        </div>
+
+                        <div class="o_mapa_leyenda">
+                            <span><i class="o_mapa_ley_caja o_mapa_ley_titulos"/>Custodiada por títulos</span>
+                            <span><i class="o_mapa_ley_caja o_mapa_ley_excedente"/>Excedente / garantía</span>
+                            <span><i class="o_mapa_ley_caja o_mapa_ley_llena"/>Arroz que queda</span>
+                            <span><i class="o_mapa_ley_caja o_mapa_ley_curso"/>En desembolsado</span>
+                            <span><i class="o_mapa_punto o_mapa_verde"/>Mula coincide</span>
+                            <span><i class="o_mapa_punto o_mapa_ambar"/>Diferencia moderada</span>
+                            <span><i class="o_mapa_punto o_mapa_rojo"/>No coincide</span>
+                            <span><i class="o_mapa_punto o_mapa_no_comparable"/>Mezcla con silo</span>
+                            <span>▲ siguiente en turno · inicio abajo, final arriba</span>
+                        </div>
+                    </div>
+
+                    <div class="o_mapa_detalle">
+                        <t t-set="sb" t-value="state.seleccionada"/>
+                        <div t-if="!sb" class="text-muted p-3">Haga clic en una silobolsa para ver su avance y su laboratorio.</div>
+                        <t t-if="sb">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <h3 class="m-0">
+                                        <a href="#" t-on-click.prevent="() => this.abrir('secadora.silobolsa', sb.id)"><t t-esc="sb.name"/></a>
+                                    </h3>
+                                    <div class="text-muted small">
+                                        <t t-esc="sb.custodia === 'titulos' ? 'Custodiada por títulos' : sb.custodia === 'excedente' ? 'Excedente / garantía' : 'Sin custodia asignada'"/>
+                                        · <t t-esc="sb.sentido === 'desde_inicio' ? 'se saca desde el inicio' : 'se saca desde el final'"/>
+                                        <t t-if="sb.notas"> · <t t-esc="sb.notas"/></t>
+                                    </div>
+                                </div>
+                                <span t-if="sb.estado === 'vaciado'" class="badge text-bg-secondary">Vacía</span>
+                                <span t-elif="sb.en_desembolsado" class="badge text-bg-warning">En desembolsado</span>
+                            </div>
+
+                            <div class="o_mapa_kpis o_mapa_kpis_sm">
+                                <div class="o_mapa_kpi"><span>Embolsado</span><strong><t t-esc="kg(sb.embolsado_kg)"/> kg</strong></div>
+                                <div class="o_mapa_kpi"><span>Salió</span><strong><t t-esc="kg(sb.desembolsado_kg)"/> kg</strong><small><t t-esc="sb.avance_pct"/> %</small></div>
+                                <div class="o_mapa_kpi"><span t-esc="sb.estado === 'vaciado' ? 'Diferencia' : 'Saldo'"/>
+                                    <strong t-att-class="(sb.estado === 'vaciado' ? sb.diferencia_kg : sb.saldo_kg) &lt; 0 ? 'text-danger' : ''">
+                                        <t t-esc="kg(sb.estado === 'vaciado' ? sb.diferencia_kg : sb.saldo_kg)"/> kg</strong></div>
+                            </div>
+
+                            <div t-if="sb.saldo_kg &lt; 0 and sb.estado !== 'vaciado'" class="alert alert-warning py-1 px-2 small">
+                                Ya salió más de lo que se embolsó: la posición de los últimos camiones se toma como el fondo de la bolsa.
+                            </div>
+
+                            <h5 class="mt-3">Laboratorio a lo largo de la bolsa</h5>
+                            <div class="text-muted small mb-1">
+                                Línea gris: embolsado por tercio (promedio tolvo, banda y embolsadora) con su franja de tolerancia.
+                                Puntos: muestras de la mula. Rayita naranja: por dónde va el desembolsado.
+                            </div>
+                            <t t-foreach="state.data.parametros" t-as="param" t-key="param.campo">
+                                <t t-set="g" t-value="grafico(param)"/>
+                                <div class="o_mapa_grafico">
+                                    <div class="o_mapa_grafico_titulo"><t t-esc="param.label"/> (%) <small class="text-muted">± <t t-esc="num(param.tolerancia)"/></small></div>
+                                    <div t-if="!g" class="text-muted small">Sin datos</div>
+                                    <svg t-if="g" t-att-viewBox="'0 0 ' + g.w + ' ' + g.h" class="o_mapa_svg">
+                                        <line t-att-x1="g.xIni" t-att-x2="g.xFin" t-att-y1="g.ejeY" t-att-y2="g.ejeY" class="o_mapa_eje"/>
+                                        <t t-foreach="g.divisiones" t-as="d" t-key="d_index">
+                                            <line t-att-x1="d" t-att-x2="d" y1="6" t-att-y2="g.ejeY" class="o_mapa_division"/>
+                                        </t>
+                                        <t t-foreach="g.ticks" t-as="tk" t-key="tk_index">
+                                            <text t-att-x="g.xIni - 4" t-att-y="tk.y + 3" class="o_mapa_tick" text-anchor="end"><t t-esc="tk.label"/></text>
+                                        </t>
+                                        <t t-foreach="g.etiquetasX" t-as="ex" t-key="ex_index">
+                                            <text t-att-x="ex.x" t-att-y="g.h - 6" class="o_mapa_tick" text-anchor="middle"><t t-esc="ex.label"/></text>
+                                        </t>
+                                        <t t-foreach="g.escalones" t-as="e" t-key="e.etapa">
+                                            <rect t-att-x="e.x1" t-att-width="e.x2 - e.x1" t-att-y="e.yAlto" t-att-height="e.yBajo - e.yAlto" class="o_mapa_banda"/>
+                                            <line t-att-x1="e.x1" t-att-x2="e.x2" t-att-y1="e.y" t-att-y2="e.y" class="o_mapa_escalon"/>
+                                            <text t-att-x="e.x1 + 3" t-att-y="e.y - 3" class="o_mapa_tick"><t t-esc="e.etiqueta"/></text>
+                                        </t>
+                                        <line t-if="g.frente !== null" t-att-x1="g.frente" t-att-x2="g.frente" y1="4" t-att-y2="g.ejeY" class="o_mapa_frente"/>
+                                        <t t-foreach="g.muestras" t-as="m" t-key="m.key">
+                                            <circle t-att-cx="m.cx" t-att-cy="m.cy" r="4.5"
+                                                    t-att-class="'o_mapa_svg_punto o_mapa_' + m.semaforo + (m.hueco ? ' o_mapa_hueco' : '')">
+                                                <title t-esc="m.titulo"/>
+                                            </circle>
+                                        </t>
+                                    </svg>
+                                </div>
+                            </t>
+
+                            <h5 class="mt-3">Camiones</h5>
+                            <div t-if="!sb.salidas.length" class="text-muted small">Todavía no ha salido arroz de esta silobolsa.</div>
+                            <div t-foreach="sb.salidas" t-as="s" t-key="s.linea_id"
+                                 t-att-class="'o_mapa_camion o_mapa_borde_' + (s.comparable ? (s.semaforo || 'sin_dato') : 'no_comparable')">
+                                <div class="d-flex justify-content-between">
+                                    <div>
+                                        <a href="#" t-on-click.prevent="() => this.abrir('secadora.pesaje', s.pesaje_id)"><strong t-esc="s.pesaje"/></a>
+                                        · <t t-esc="s.fecha"/> · <t t-esc="s.placa"/>
+                                    </div>
+                                    <div><strong><t t-esc="kg(s.kg)"/> kg</strong></div>
+                                </div>
+                                <div class="small text-muted">
+                                    Salió del tercio <strong t-esc="etapa(s.etapa)"/> (<t t-esc="Math.round(s.posicion * 100)"/> % desde el inicio)
+                                    <span t-if="s.mezcla" class="badge text-bg-info ms-1">Mezcla: <t t-esc="s.origenes"/></span>
+                                    <span t-if="s.con_silo" class="badge text-bg-light ms-1">Con silo: <t t-esc="s.origenes"/> · no comparable</span>
+                                </div>
+                                <div t-if="!s.muestras.length" class="small text-muted fst-italic">Sin muestra de la mula.</div>
+                                <table t-if="s.muestras.length" class="table table-sm o_mapa_tabla mb-0">
+                                    <thead>
+                                        <tr><th>Muestra</th>
+                                            <th t-foreach="state.data.parametros" t-as="param" t-key="param.campo" t-esc="param.label"/>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr t-foreach="s.muestras" t-as="m" t-key="m.id">
+                                            <td>
+                                                <a href="#" t-on-click.prevent="() => this.abrir('secadora.analisis.lab', m.id)" t-esc="m.name"/>
+                                                <small t-if="m.estado !== 'confirmado'" class="text-muted"> (<t t-esc="m.estado"/>)</small>
+                                            </td>
+                                            <td t-foreach="state.data.parametros" t-as="param" t-key="param.campo">
+                                                <t t-set="p" t-value="m.parametros[param.campo]"/>
+                                                <span t-att-class="claseValor(p)"><t t-esc="num(p.mula)"/></span>
+                                                <small class="text-muted"> vs <t t-esc="num(p.esperado)"/></small>
+                                                <small t-if="p.diferencia !== undefined" t-att-class="claseValor(p)"> (<t t-esc="dif(p.diferencia)"/>)</small>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </t>
+                    </div>
+                </div>
+            </t>
+        </div>
+    </t>
+
+    <t t-name="secadora_embolsado.MapaDesembolsado.Barra">
+        <div class="o_mapa_sb_col" t-on-click="() => this.seleccionar(sb)" t-att-title="tituloBarra(sb)">
+            <div t-att-class="claseBarra(sb)" t-att-style="'height: ' + altoBarra(sb) + 'px;'">
+                <div class="o_mapa_relleno" t-att-style="estiloRelleno(sb)"/>
+                <t t-foreach="puntos(sb)" t-as="pt" t-key="pt.key">
+                    <i t-att-class="pt.clase" t-att-style="pt.estilo" t-att-title="pt.titulo"/>
+                </t>
+            </div>
+            <div class="o_mapa_sb_num">
+                <t t-if="sb.siguiente">▲</t><t t-esc="sb.numero || sb.name.replace('SB-', '')"/>
+            </div>
+        </div>
+    </t>
+
+</templates>

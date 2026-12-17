@@ -10,3 +10,4 @@ from . import posicion_arroz
 from . import analisis_lab
 from . import desembolsado
 from . import certificado_inventario
+from . import mapa_desembolsado

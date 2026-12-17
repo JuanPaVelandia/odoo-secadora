@@ -1,0 +1,169 @@
+.o_mapa_desembolsado {
+    padding: 16px 20px;
+    overflow: auto;
+    height: 100%;
+    background: var(--o-view-background-color, #fff);
+}
+.o_mapa_header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+}
+
+/* KPIs */
+.o_mapa_kpis {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+.o_mapa_kpi {
+    display: flex;
+    flex-direction: column;
+    padding: 8px 14px;
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    min-width: 130px;
+}
+.o_mapa_kpi span { font-size: 12px; color: #6c757d; }
+.o_mapa_kpi strong { font-size: 20px; }
+.o_mapa_kpi small { font-size: 11px; color: #6c757d; }
+.o_mapa_kpis_sm .o_mapa_kpi { min-width: 100px; padding: 6px 10px; }
+.o_mapa_kpis_sm .o_mapa_kpi strong { font-size: 16px; }
+
+/* Distribución */
+.o_mapa_cuerpo {
+    display: flex;
+    gap: 18px;
+    align-items: flex-start;
+    flex-wrap: wrap;
+}
+.o_mapa_patio { flex: 3 1 640px; min-width: 0; }
+.o_mapa_detalle {
+    flex: 2 1 400px;
+    min-width: 340px;
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    padding: 12px 14px;
+    position: sticky;
+    top: 0;
+}
+
+/* Bloques del patio, como en el layout (2 × 2) */
+.o_mapa_bloques {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+}
+.o_mapa_bloque {
+    border: 1px dashed #adb5bd;
+    border-radius: 8px;
+    padding: 8px 10px 4px;
+    background: #f8f9fa;
+}
+.o_mapa_sin_ubicar { margin-top: 14px; }
+.o_mapa_bloque_nombre { font-weight: 600; margin-bottom: 6px; }
+.o_mapa_fila {
+    display: flex;
+    align-items: flex-end;   /* inicio de la bolsa abajo */
+    gap: 4px;
+    min-height: 60px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+}
+
+/* Una silobolsa */
+.o_mapa_sb_col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+    flex: 0 0 auto;
+}
+.o_mapa_sb {
+    position: relative;
+    width: 22px;
+    border-radius: 11px;
+    background: #fff;
+    border: 3px solid #adb5bd;
+    overflow: hidden;
+}
+.o_mapa_titulos { border-color: #4caf50; }
+.o_mapa_excedente { border-color: #3f7fd0; }
+.o_mapa_relleno {
+    position: absolute;
+    left: 0;
+    right: 0;
+    background: #8d99a6;
+}
+.o_mapa_en_curso .o_mapa_relleno { background: #f0a04b; }
+.o_mapa_vacia { opacity: 0.45; border-style: dotted; }
+.o_mapa_siguiente { box-shadow: 0 0 0 2px #f0a04b; }
+.o_mapa_seleccionada { box-shadow: 0 0 0 3px #212529; }
+.o_mapa_sb_num { font-size: 11px; margin-top: 2px; white-space: nowrap; }
+
+/* Puntos de muestra de la mula */
+.o_mapa_punto {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    border: 1px solid #fff;
+}
+.o_mapa_sb .o_mapa_punto { position: absolute; left: 3.5px; }
+.o_mapa_verde { background: #2e9d4f; fill: #2e9d4f; }
+.o_mapa_ambar { background: #e6a700; fill: #e6a700; }
+.o_mapa_rojo { background: #d9363e; fill: #d9363e; }
+.o_mapa_sin_dato { background: #6c757d; fill: #6c757d; }
+.o_mapa_no_comparable { background: #ced4da; fill: #ced4da; }
+
+/* Leyenda */
+.o_mapa_leyenda {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    font-size: 12px;
+    margin-top: 10px;
+    color: #495057;
+}
+.o_mapa_leyenda span { display: inline-flex; align-items: center; gap: 5px; }
+.o_mapa_ley_caja { display: inline-block; width: 14px; height: 10px; border-radius: 3px; border: 3px solid; }
+.o_mapa_ley_titulos { border-color: #4caf50; }
+.o_mapa_ley_excedente { border-color: #3f7fd0; }
+.o_mapa_ley_llena { background: #8d99a6; border-color: #8d99a6; }
+.o_mapa_ley_curso { background: #f0a04b; border-color: #f0a04b; }
+
+/* Gráficos */
+.o_mapa_grafico { margin-bottom: 6px; }
+.o_mapa_grafico_titulo { font-size: 13px; font-weight: 600; }
+.o_mapa_svg { width: 100%; height: auto; max-height: 150px; }
+.o_mapa_eje { stroke: #adb5bd; stroke-width: 1; }
+.o_mapa_division { stroke: #dee2e6; stroke-dasharray: 3 3; }
+.o_mapa_tick { font-size: 9px; fill: #6c757d; }
+.o_mapa_banda { fill: #e9ecef; }
+.o_mapa_escalon { stroke: #495057; stroke-width: 2; }
+.o_mapa_frente { stroke: #f0a04b; stroke-width: 2; stroke-dasharray: 4 2; }
+.o_mapa_svg_punto { stroke: #fff; stroke-width: 1; }
+.o_mapa_svg_punto.o_mapa_hueco { fill-opacity: 0.35; stroke-width: 2; }
+.o_mapa_svg_punto.o_mapa_hueco.o_mapa_verde { stroke: #2e9d4f; }
+.o_mapa_svg_punto.o_mapa_hueco.o_mapa_ambar { stroke: #e6a700; }
+.o_mapa_svg_punto.o_mapa_hueco.o_mapa_rojo { stroke: #d9363e; }
+.o_mapa_svg_punto.o_mapa_hueco.o_mapa_no_comparable { stroke: #868e96; }
+
+/* Camiones */
+.o_mapa_camion {
+    border-left: 4px solid #ced4da;
+    padding: 6px 8px;
+    margin-bottom: 8px;
+    background: #f8f9fa;
+    border-radius: 4px;
+}
+.o_mapa_borde_verde { border-left-color: #2e9d4f; }
+.o_mapa_borde_ambar { border-left-color: #e6a700; }
+.o_mapa_borde_rojo { border-left-color: #d9363e; }
+.o_mapa_tabla { font-size: 12px; background: transparent; }
+.o_mapa_tabla td, .o_mapa_tabla th { padding: 2px 4px; background: transparent; }
+.o_mapa_txt_verde { color: #2e9d4f; font-weight: 600; }
+.o_mapa_txt_ambar { color: #b98600; font-weight: 600; }
+.o_mapa_txt_rojo { color: #d9363e; font-weight: 600; }

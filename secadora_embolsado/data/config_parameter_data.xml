@@ -59,5 +59,22 @@
             <field name="value">Administrador</field>
         </record>
 
+        <!-- Mapa de desembolsado: diferencia (puntos porcentuales) que se
+             tolera entre la mula y el embolsado. Hasta el doble = ámbar. -->
+        <record id="param_tolerancia_humedad" model="ir.config_parameter">
+            <field name="key">secadora_embolsado.tolerancia_humedad</field>
+            <field name="value">0.5</field>
+        </record>
+
+        <record id="param_tolerancia_impurezas" model="ir.config_parameter">
+            <field name="key">secadora_embolsado.tolerancia_impurezas</field>
+            <field name="value">2.0</field>
+        </record>
+
+        <record id="param_tolerancia_grano_partido" model="ir.config_parameter">
+            <field name="key">secadora_embolsado.tolerancia_grano_partido</field>
+            <field name="value">4.0</field>
+        </record>
+
     </data>
 </odoo>

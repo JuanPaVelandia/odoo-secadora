@@ -119,5 +119,10 @@
             </field>
         </record>
 
+        <record id="action_mapa_desembolsado" model="ir.actions.client">
+            <field name="name">Mapa de Desembolsado</field>
+            <field name="tag">secadora_mapa_desembolsado</field>
+        </record>
+
     </data>
 </odoo>

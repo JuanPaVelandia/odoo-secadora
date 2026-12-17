@@ -75,6 +75,16 @@
                                 <field name="stock_move_id" invisible="not stock_move_id"/>
                             </group>
                         </group>
+                        <group string="Ubicación en el patio">
+                            <group>
+                                <field name="bloque_layout"/>
+                                <field name="orden_layout" invisible="not bloque_layout"/>
+                            </group>
+                            <group>
+                                <field name="custodia"/>
+                                <field name="sentido_desembolsado"/>
+                            </group>
+                        </group>
                         <group string="Embolsado vs. Desembolsado">
                             <group>
                                 <field name="peso_total_kg" string="Embolsado (Kg)"/>
@@ -165,6 +175,8 @@
                 <list string="Silobolsas">
                     <field name="name"/>
                     <field name="ubicacion" optional="show"/>
+                    <field name="bloque_layout" optional="hide"/>
+                    <field name="custodia" optional="hide"/>
                     <field name="notas" string="Observaciones" optional="show"/>
                     <field name="variedad_id" optional="hide"/>
                     <field name="peso_total_kg" string="Embolsado (Kg)" sum="Total Kg"/>
@@ -261,9 +273,14 @@
                     <filter string="Con Arroz" name="filter_con_arroz" domain="[('state', '!=', 'vaciado'), ('peso_total_kg', '&gt;', 0)]"/>
                     <filter string="En Desembolsado" name="filter_en_desembolsado" domain="[('state', '!=', 'vaciado'), ('desembolsado_kg', '&gt;', 0)]"/>
                     <filter string="Vacías" name="filter_vacias" domain="[('state', '=', 'vaciado')]"/>
+                    <separator/>
+                    <filter string="Custodiadas por títulos" name="filter_titulos" domain="[('custodia', '=', 'titulos')]"/>
+                    <filter string="Excedente / garantía" name="filter_excedente" domain="[('custodia', '=', 'excedente')]"/>
+                    <filter string="Sin ubicar en el patio" name="filter_sin_ubicar" domain="[('bloque_layout', '=', False)]"/>
                     <group>
                         <filter string="Estado" name="group_state" context="{'group_by': 'state'}"/>
                         <filter string="Variedad" name="group_variedad" context="{'group_by': 'variedad_id'}"/>
+                        <filter string="Patio / Bloque" name="group_bloque" context="{'group_by': 'bloque_layout'}"/>
                     </group>
                 </search>
             </field>

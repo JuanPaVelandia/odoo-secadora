@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Embolsado en Silobolsas',
-    'version': '19.0.3.5.1',
+    'version': '19.0.3.6.0',
     'category': 'Operations',
     'summary': 'Registro de llenado de silobolsas con arroz en proceso',
     'description': """
@@ -17,6 +17,7 @@
         - Análisis de laboratorio por secciones del silobolsa
         - Estimación de peso seco (doble descuento) en contenedores configurados
         - Desembolsado desde el pesaje de salida (varias silobolsas y silos), con saldo y diferencia por silobolsa
+        - Mapa de desembolsado sobre el layout del patio, con el laboratorio de la mula contra el del embolsado
         - Certificado diario de inventarios en PDF, firmado y enviado por correo
     """,
     'author': 'Secadora La Gran Colombia S.A.S',
@@ -45,6 +46,9 @@
             'secadora_embolsado/static/src/js/peso_embolsado_field.js',
             'secadora_embolsado/static/src/js/tablero_grid_embolsado.js',
             'secadora_embolsado/static/src/xml/tablero_grid_embolsado.xml',
+            'secadora_embolsado/static/src/css/mapa_desembolsado.css',
+            'secadora_embolsado/static/src/js/mapa_desembolsado.js',
+            'secadora_embolsado/static/src/xml/mapa_desembolsado.xml',
         ],
     },
     'installable': True,
