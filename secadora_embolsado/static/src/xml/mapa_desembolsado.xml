@@ -147,6 +147,9 @@
                                     <span t-if="s.con_silo" class="badge text-bg-light ms-1">Con silo: <t t-esc="s.origenes"/> · no comparable</span>
                                 </div>
                                 <div t-if="!s.muestras.length" class="small text-muted fst-italic">Sin muestra de la mula.</div>
+                                <div t-if="s.muestras.length" class="small text-muted mt-1">
+                                    Mula = muestra del camión que sale · Embolsado = laboratorio del tercio <t t-esc="etapa(s.etapa)"/> cuando se llenó la bolsa · Diferencia = mula − embolsado
+                                </div>
                                 <table t-if="s.muestras.length" class="table table-sm o_mapa_tabla mb-0">
                                     <thead>
                                         <tr><th>Muestra</th>
@@ -161,9 +164,12 @@
                                             </td>
                                             <td t-foreach="state.data.parametros" t-as="param" t-key="param.campo">
                                                 <t t-set="p" t-value="m.parametros[param.campo]"/>
-                                                <span t-att-class="claseValor(p)"><t t-esc="num(p.mula)"/></span>
-                                                <small class="text-muted"> vs <t t-esc="num(p.esperado)"/></small>
-                                                <small t-if="p.diferencia !== undefined" t-att-class="claseValor(p)"> (<t t-esc="dif(p.diferencia)"/>)</small>
+                                                <div><span class="o_mapa_rotulo">Mula</span>
+                                                    <span t-att-class="claseValor(p)"><t t-esc="num(p.mula)"/></span></div>
+                                                <div class="text-muted"><span class="o_mapa_rotulo">Embolsado</span>
+                                                    <t t-esc="num(p.esperado)"/></div>
+                                                <div t-if="p.diferencia !== undefined"><span class="o_mapa_rotulo">Diferencia</span>
+                                                    <span t-att-class="claseValor(p)"><t t-esc="dif(p.diferencia)"/></span></div>
                                             </td>
                                         </tr>
                                     </tbody>
