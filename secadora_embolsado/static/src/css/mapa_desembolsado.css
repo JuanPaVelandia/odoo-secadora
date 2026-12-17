@@ -1,8 +1,12 @@
 .o_mapa_desembolsado {
     padding: 16px 20px;
-    overflow: auto;
-    height: 100%;
     background: var(--o-view-background-color, #fff);
+}
+/* Odoo 19 pone overflow: hidden en ".o_action_manager > .o_action" (el scroll
+   lo da .o_content, que esta pantalla no tiene): aquí scrollea la acción. */
+.o_web_client > .o_action_manager > .o_action.o_mapa_desembolsado {
+    display: block;
+    overflow-y: auto;
 }
 .o_mapa_header {
     display: flex;
