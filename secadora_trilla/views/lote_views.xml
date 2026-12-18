@@ -1,0 +1,240 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <record id="view_trilla_lote_form" model="ir.ui.view">
+            <field name="name">secadora.trilla.lote.form</field>
+            <field name="model">secadora.trilla.lote</field>
+            <field name="arch" type="xml">
+                <form string="Lote de trilla">
+                    <header>
+                        <button name="action_liquidar" string="Liquidar" type="object"
+                                class="oe_highlight" invisible="state != 'en_trilla'"/>
+                        <button name="action_cerrar" string="Cerrar" type="object"
+                                class="oe_highlight" invisible="state != 'liquidado'"
+                                confirm="Al cerrar el lote ya no se podrá editar. ¿Continuar?"/>
+                        <button name="action_facturar" string="Facturar ventas" type="object"
+                                class="oe_highlight"
+                                invisible="state == 'en_trilla' or not ventas_por_facturar"/>
+                        <button name="action_reabrir" string="Reabrir" type="object"
+                                invisible="state == 'en_trilla'"
+                                confirm="El inventario del lote se deja en cero hasta volver a liquidar. ¿Continuar?"
+                                groups="secadora_trilla.group_trilla_admin"/>
+                        <field name="state" widget="statusbar"/>
+                    </header>
+                    <sheet>
+                        <div class="oe_button_box" name="button_box">
+                            <button name="action_ver_facturas" type="object" class="oe_stat_button"
+                                    icon="fa-file-text-o" invisible="not factura_count">
+                                <field name="factura_count" widget="statinfo" string="Facturas"/>
+                            </button>
+                            <button name="action_ver_inventario" type="object" class="oe_stat_button"
+                                    icon="fa-cubes" invisible="state == 'en_trilla'">
+                                <span class="o_stat_text">Inventario</span>
+                            </button>
+                        </div>
+                        <div class="oe_title">
+                            <h1><field name="name" readonly="1"/></h1>
+                        </div>
+                        <group>
+                            <group>
+                                <field name="fecha" readonly="state == 'cerrado'"/>
+                                <field name="trilladora_id" readonly="state == 'cerrado'"/>
+                                <field name="cosecha_id" readonly="state == 'cerrado'"/>
+                                <field name="variedad_id" readonly="state == 'cerrado'"/>
+                                <field name="company_id" readonly="state != 'en_trilla'"
+                                       options="{'no_create': True}"/>
+                                <field name="ventas_por_facturar" invisible="1"/>
+                            </group>
+                            <group>
+                                <field name="kg_enviado"/>
+                                <field name="kg_seco_trilladora" readonly="state == 'cerrado'"/>
+                                <field name="kg_seco"/>
+                                <field name="diferencia_envio" invisible="not diferencia_envio"/>
+                                <field name="currency_id" invisible="1"/>
+                            </group>
+                        </group>
+                        <group string="Resumen">
+                            <group>
+                                <field name="valor_bruto"/>
+                                <field name="total_costos"/>
+                                <field name="total_neto" class="fw-bold"/>
+                                <field name="precio_seco" class="fw-bold"/>
+                            </group>
+                            <group>
+                                <field name="pct_rp" widget="percentage"/>
+                                <field name="pct_gp" widget="percentage"/>
+                                <field name="pct_partido" widget="percentage"/>
+                                <field name="pct_ip" widget="percentage"/>
+                            </group>
+                        </group>
+                        <div class="alert alert-warning" role="alert"
+                             invisible="diferencia_resultado &lt; 1 and diferencia_resultado &gt; -1 or not kg_resultado">
+                            Los subproductos no suman el seco: faltan por repartir
+                            <field name="diferencia_resultado" class="oe_inline"/> kg.
+                        </div>
+                        <notebook>
+                            <page string="Entradas de seco" name="entradas">
+                                <field name="entrada_ids" readonly="state == 'cerrado'">
+                                    <list editable="bottom">
+                                        <field name="pesaje_id" optional="show"/>
+                                        <field name="fecha"/>
+                                        <field name="tiquete"/>
+                                        <field name="placa"/>
+                                        <field name="kg" sum="Total"/>
+                                        <field name="observaciones" optional="show"/>
+                                    </list>
+                                </field>
+                            </page>
+                            <page string="Resultado de trilla" name="resultado">
+                                <div class="text-end mb-2">
+                                    <button name="action_cargar_subproductos" type="object"
+                                            string="Agregar subproductos faltantes"
+                                            class="btn-link" invisible="state == 'cerrado'"/>
+                                </div>
+                                <field name="resultado_ids" readonly="state == 'cerrado'">
+                                    <list editable="bottom" create="1">
+                                        <field name="subproducto_id"/>
+                                        <field name="producto_venta_id" optional="hide"/>
+                                        <field name="bultos" optional="show"/>
+                                        <field name="kg" sum="Total"/>
+                                        <field name="porcentaje" widget="percentage" sum="Total"/>
+                                        <field name="precio_manual" optional="show"/>
+                                        <field name="precio"/>
+                                        <field name="precio_origen" optional="show"/>
+                                        <field name="valor" sum="Total"/>
+                                        <field name="currency_id" column_invisible="1"/>
+                                    </list>
+                                </field>
+                            </page>
+                            <page string="Ventas" name="ventas">
+                                <field name="venta_ids" readonly="state == 'cerrado'">
+                                    <list editable="bottom">
+                                        <field name="fecha"/>
+                                        <field name="producto_id"/>
+                                        <field name="tiquete" optional="show"/>
+                                        <field name="bultos" sum="Total"/>
+                                        <field name="kg" sum="Total"/>
+                                        <field name="diferencia_kg" optional="show" sum="Total"/>
+                                        <field name="precio_bulto" optional="show"/>
+                                        <field name="precio_kg"/>
+                                        <field name="valor" sum="Total"/>
+                                        <field name="cargue_kg" optional="show"/>
+                                        <field name="cargue" optional="show" sum="Total"/>
+                                        <field name="flete_kg" optional="show"/>
+                                        <field name="flete" optional="show" sum="Total"/>
+                                        <field name="cliente_id"/>
+                                        <field name="placa" optional="show"/>
+                                        <field name="factura_id" optional="show"/>
+                                        <field name="factura_estado" optional="show" widget="badge"/>
+                                        <field name="observaciones" optional="show"/>
+                                        <field name="company_id" column_invisible="1"/>
+                                        <field name="currency_id" column_invisible="1"/>
+                                    </list>
+                                </field>
+                            </page>
+                            <page string="Costos" name="costos">
+                                <div class="text-end mb-2">
+                                    <button name="action_cargar_costos_estandar" type="object"
+                                            string="Agregar costos estándar faltantes"
+                                            class="btn-link" invisible="state == 'cerrado'"/>
+                                </div>
+                                <field name="costo_ids" readonly="state == 'cerrado'">
+                                    <list editable="bottom">
+                                        <field name="sequence" widget="handle"/>
+                                        <field name="name"/>
+                                        <field name="base_tipo" optional="show"/>
+                                        <field name="subproducto_ids" widget="many2many_tags" optional="show"/>
+                                        <field name="cantidad"/>
+                                        <field name="tarifa_origen" optional="hide"/>
+                                        <field name="tarifa_manual" optional="show"/>
+                                        <field name="tarifa"/>
+                                        <field name="porcentaje" widget="percentage" optional="show"/>
+                                        <field name="valor" sum="Total"/>
+                                        <field name="factura" optional="show"/>
+                                        <field name="move_id" optional="hide"/>
+                                        <field name="company_id" column_invisible="1"/>
+                                        <field name="currency_id" column_invisible="1"/>
+                                    </list>
+                                </field>
+                            </page>
+                            <page string="Saldos y negociación" name="saldos">
+                                <field name="saldo_html" nolabel="1"/>
+                                <group string="Negociación por bulto">
+                                    <group>
+                                        <field name="pct_partido_negociado" widget="percentage"
+                                               readonly="state == 'cerrado'"/>
+                                        <field name="precio_bulto_negociado" readonly="state == 'cerrado'"/>
+                                    </group>
+                                    <group>
+                                        <field name="bultos_equivalentes"/>
+                                        <field name="kg_partido_clasificado"/>
+                                    </group>
+                                </group>
+                            </page>
+                            <page string="Notas" name="notas">
+                                <field name="notas" nolabel="1"/>
+                            </page>
+                        </notebook>
+                    </sheet>
+                    <chatter/>
+                </form>
+            </field>
+        </record>
+
+        <record id="view_trilla_lote_list" model="ir.ui.view">
+            <field name="name">secadora.trilla.lote.list</field>
+            <field name="model">secadora.trilla.lote</field>
+            <field name="arch" type="xml">
+                <list string="Lotes de trilla">
+                    <field name="name"/>
+                    <field name="fecha"/>
+                    <field name="company_id" string="Dueño"/>
+                    <field name="trilladora_id" optional="show"/>
+                    <field name="cosecha_id" optional="show"/>
+                    <field name="kg_seco" sum="Total"/>
+                    <field name="total_neto" sum="Total"/>
+                    <field name="precio_seco"/>
+                    <field name="pct_rp" widget="percentage" optional="show"/>
+                    <field name="pct_ip" widget="percentage" optional="show"/>
+                    <field name="state" widget="badge"
+                           decoration-info="state == 'en_trilla'"
+                           decoration-success="state == 'liquidado'"/>
+                    <field name="currency_id" column_invisible="1"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="view_trilla_lote_search" model="ir.ui.view">
+            <field name="name">secadora.trilla.lote.search</field>
+            <field name="model">secadora.trilla.lote</field>
+            <field name="arch" type="xml">
+                <search>
+                    <field name="name"/>
+                    <field name="company_id" string="Dueño"/>
+                    <field name="cosecha_id"/>
+                    <filter name="abiertos" string="Abiertos" domain="[('state', '!=', 'cerrado')]"/>
+                    <filter name="cerrados" string="Cerrados" domain="[('state', '=', 'cerrado')]"/>
+                    <group>
+                        <filter name="g_dueno" string="Dueño" context="{'group_by': 'company_id'}"/>
+                        <filter name="g_cosecha" string="Cosecha" context="{'group_by': 'cosecha_id'}"/>
+                        <filter name="g_estado" string="Estado" context="{'group_by': 'state'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+        <record id="action_trilla_lote" model="ir.actions.act_window">
+            <field name="name">Lotes de trilla</field>
+            <field name="res_model">secadora.trilla.lote</field>
+            <field name="view_mode">list,form</field>
+            <field name="context">{'search_default_abiertos': 1}</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">Registre un lote de seco enviado a trillar</p>
+                <p>Cada lote junta los viajes de seco, los subproductos que devuelve
+                   Fedearroz, las ventas y los costos, y calcula el neto y los rendimientos.</p>
+            </field>
+        </record>
+
+    </data>
+</odoo>

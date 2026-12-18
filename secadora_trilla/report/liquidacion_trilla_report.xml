@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <record id="paperformat_trilla_liquidacion" model="report.paperformat">
+            <field name="name">Liquidación de trilla</field>
+            <field name="default" eval="False"/>
+            <field name="format">Letter</field>
+            <field name="orientation">Portrait</field>
+            <field name="margin_top">35</field>
+            <field name="margin_bottom">15</field>
+            <field name="margin_left">12</field>
+            <field name="margin_right">12</field>
+            <field name="header_line" eval="False"/>
+            <field name="header_spacing">30</field>
+            <field name="dpi">90</field>
+        </record>
+
+        <record id="action_report_trilla_liquidacion" model="ir.actions.report">
+            <field name="name">Liquidación de trilla</field>
+            <field name="model">secadora.trilla.lote</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="report_name">secadora_trilla.report_trilla_liquidacion_document</field>
+            <field name="report_file">secadora_trilla.report_trilla_liquidacion_document</field>
+            <field name="binding_model_id" ref="model_secadora_trilla_lote"/>
+            <field name="binding_type">report</field>
+            <field name="print_report_name">'Liquidacion_Trilla_%s' % (object.name)</field>
+            <field name="paperformat_id" ref="secadora_trilla.paperformat_trilla_liquidacion"/>
+        </record>
+
+        <template id="report_trilla_liquidacion_document">
+            <t t-call="web.html_container">
+                <t t-foreach="docs" t-as="o">
+                    <t t-call="web.external_layout">
+                        <t t-set="td" t-value="'padding:3px 6px;border:none;border-bottom:1px solid #ddd;'"/>
+                        <t t-set="tdr" t-value="td + 'text-align:right;'"/>
+                        <t t-set="th" t-value="'padding:4px 6px;border:none;border-bottom:2px solid #333;'"/>
+                        <t t-set="thr" t-value="th + 'text-align:right;'"/>
+                        <div class="page" style="font-family: Arial, sans-serif; font-size: 11px;">
+
+                            <h3 style="margin:0 0 4px 0;">Liquidación de trilla <span t-field="o.name"/></h3>
+                            <table style="width:100%;margin-bottom:10px;">
+                                <tr>
+                                    <td style="border:none;padding:2px;"><b>Fecha:</b> <span t-field="o.fecha"/></td>
+                                    <td style="border:none;padding:2px;"><b>Trilladora:</b> <span t-field="o.trilladora_id"/></td>
+                                    <td style="border:none;padding:2px;"><b>Dueño:</b> <span t-field="o.company_id"/></td>
+                                </tr>
+                                <tr>
+                                    <td style="border:none;padding:2px;"><b>Seco:</b> <span t-field="o.kg_seco"/> kg</td>
+                                    <td style="border:none;padding:2px;"><b>Cosecha:</b> <span t-field="o.cosecha_id"/></td>
+                                    <td style="border:none;padding:2px;"><b>Estado:</b> <span t-field="o.state"/></td>
+                                </tr>
+                            </table>
+
+                            <h5 style="margin:8px 0 2px 0;">Resultado de trilla</h5>
+                            <table style="width:100%;border-collapse:collapse;">
+                                <thead><tr>
+                                    <th t-att-style="th">Subproducto</th>
+                                    <th t-att-style="thr">Kg</th>
+                                    <th t-att-style="thr">%</th>
+                                    <th t-att-style="thr">Precio $/kg</th>
+                                    <th t-att-style="thr">Valor</th>
+                                </tr></thead>
+                                <tbody>
+                                    <tr t-foreach="o.resultado_ids" t-as="r">
+                                        <td t-att-style="td"><span t-field="r.subproducto_id"/></td>
+                                        <td t-att-style="tdr"><span t-field="r.kg"/></td>
+                                        <td t-att-style="tdr"><t t-out="'{:.2f} %'.format(r.porcentaje * 100)"/></td>
+                                        <td t-att-style="tdr"><t t-out="'{:,.0f}'.format(r.precio).replace(',', '.')"/></td>
+                                        <td t-att-style="tdr"><span t-field="r.valor"/></td>
+                                    </tr>
+                                    <tr>
+                                        <td t-att-style="td"><b>Total</b></td>
+                                        <td t-att-style="tdr"><b><span t-field="o.kg_resultado"/></b></td>
+                                        <td t-att-style="td"/>
+                                        <td t-att-style="td"/>
+                                        <td t-att-style="tdr"><b><span t-field="o.valor_bruto"/></b></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+
+                            <h5 style="margin:10px 0 2px 0;">Costos</h5>
+                            <table style="width:100%;border-collapse:collapse;">
+                                <thead><tr>
+                                    <th t-att-style="th">Concepto</th>
+                                    <th t-att-style="thr">Base</th>
+                                    <th t-att-style="thr">Tarifa</th>
+                                    <th t-att-style="thr">Valor</th>
+                                    <th t-att-style="th">Factura</th>
+                                </tr></thead>
+                                <tbody>
+                                    <tr t-foreach="o.costo_ids.filtered(lambda c: c.valor)" t-as="c">
+                                        <td t-att-style="td"><span t-field="c.name"/></td>
+                                        <td t-att-style="tdr"><t t-out="'{:,.0f}'.format(c.cantidad).replace(',', '.')"/></td>
+                                        <td t-att-style="tdr">
+                                            <t t-out="'{:,.2f}'.format(c.tarifa).replace(',', '#').replace('.', ',').replace('#', '.')"/>
+                                            <t t-if="c.porcentaje"> × <t t-out="'{:.2f} %'.format(c.porcentaje * 100)"/></t>
+                                        </td>
+                                        <td t-att-style="tdr"><span t-field="c.valor"/></td>
+                                        <td t-att-style="td"><span t-field="c.factura"/></td>
+                                    </tr>
+                                    <tr>
+                                        <td t-att-style="td"><b>Total costos</b></td>
+                                        <td t-att-style="td"/><td t-att-style="td"/>
+                                        <td t-att-style="tdr"><b><span t-field="o.total_costos"/></b></td>
+                                        <td t-att-style="td"/>
+                                    </tr>
+                                </tbody>
+                            </table>
+
+                            <table style="width:100%;margin-top:12px;">
+                                <tr>
+                                    <td style="border:none;width:50%;vertical-align:top;padding:4px;">
+                                        <div style="font-size:14px;"><b>Total neto: <span t-field="o.total_neto"/></b></div>
+                                        <div style="font-size:13px;">Precio del seco:
+                                            <b><t t-out="'{:,.2f}'.format(o.precio_seco).replace(',', '#').replace('.', ',').replace('#', '.')"/> $/kg</b></div>
+                                    </td>
+                                    <td style="border:none;width:50%;vertical-align:top;padding:4px;">
+                                        <b>Rendimientos</b><br/>
+                                        %RP: <t t-out="'{:.2f} %'.format(o.pct_rp * 100)"/> ·
+                                        %GP: <t t-out="'{:.2f} %'.format(o.pct_gp * 100)"/><br/>
+                                        %Partido (seco): <t t-out="'{:.2f} %'.format(o.pct_partido * 100)"/> ·
+                                        %IP: <t t-out="'{:.2f} %'.format(o.pct_ip * 100)"/>
+                                    </td>
+                                </tr>
+                            </table>
+
+                            <h5 style="margin:10px 0 2px 0;">Saldos por producto</h5>
+                            <div t-out="o.saldo_html"/>
+                        </div>
+                    </t>
+                </t>
+            </t>
+        </template>
+
+    </data>
+</odoo>

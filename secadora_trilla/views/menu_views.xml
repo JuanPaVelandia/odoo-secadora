@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <menuitem id="menu_trilla"
+                  name="Trilla"
+                  parent="bascula.menu_bascula_root"
+                  sequence="45"
+                  groups="group_trilla_usuario"/>
+
+        <menuitem id="menu_trilla_lotes"
+                  name="Lotes de trilla"
+                  parent="menu_trilla"
+                  action="action_trilla_lote"
+                  sequence="10"/>
+
+        <menuitem id="menu_trilla_ventas"
+                  name="Ventas de trilla"
+                  parent="menu_trilla"
+                  action="action_trilla_venta"
+                  sequence="20"/>
+
+        <menuitem id="menu_trilla_config"
+                  name="Configuración"
+                  parent="menu_trilla"
+                  sequence="90"
+                  groups="group_trilla_admin"/>
+
+        <menuitem id="menu_trilla_productos"
+                  name="Productos de venta"
+                  parent="menu_trilla_config"
+                  action="action_trilla_producto"
+                  sequence="10"/>
+
+        <menuitem id="menu_trilla_subproductos"
+                  name="Subproductos"
+                  parent="menu_trilla_config"
+                  action="action_trilla_subproducto"
+                  sequence="20"/>
+
+        <menuitem id="menu_trilla_costos"
+                  name="Costos estándar"
+                  parent="menu_trilla_config"
+                  action="action_trilla_costo_plantilla"
+                  sequence="30"/>
+
+    </data>
+</odoo>

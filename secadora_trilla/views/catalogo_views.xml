@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <record id="view_trilla_producto_list" model="ir.ui.view">
+            <field name="name">secadora.trilla.producto.list</field>
+            <field name="model">secadora.trilla.producto</field>
+            <field name="arch" type="xml">
+                <list string="Productos de venta" editable="bottom">
+                    <field name="sequence" widget="handle"/>
+                    <field name="name"/>
+                    <field name="peso_empaque"/>
+                    <field name="precio_referencia"/>
+                    <field name="product_id"/>
+                    <field name="active" widget="boolean_toggle" optional="hide"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="action_trilla_producto" model="ir.actions.act_window">
+            <field name="name">Productos de venta</field>
+            <field name="res_model">secadora.trilla.producto</field>
+            <field name="view_mode">list</field>
+            <field name="context">{'active_test': False}</field>
+        </record>
+
+        <record id="view_trilla_subproducto_list" model="ir.ui.view">
+            <field name="name">secadora.trilla.subproducto.list</field>
+            <field name="model">secadora.trilla.subproducto</field>
+            <field name="arch" type="xml">
+                <list string="Subproductos" editable="bottom">
+                    <field name="sequence" widget="handle"/>
+                    <field name="name"/>
+                    <field name="producto_venta_id"/>
+                    <field name="en_rp"/>
+                    <field name="en_gp"/>
+                    <field name="en_ip"/>
+                    <field name="en_partido_seco"/>
+                    <field name="active" widget="boolean_toggle" optional="hide"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="action_trilla_subproducto" model="ir.actions.act_window">
+            <field name="name">Subproductos</field>
+            <field name="res_model">secadora.trilla.subproducto</field>
+            <field name="view_mode">list</field>
+            <field name="context">{'active_test': False}</field>
+        </record>
+
+        <record id="view_trilla_costo_plantilla_list" model="ir.ui.view">
+            <field name="name">secadora.trilla.costo.plantilla.list</field>
+            <field name="model">secadora.trilla.costo.plantilla</field>
+            <field name="arch" type="xml">
+                <list string="Costos estándar" editable="bottom">
+                    <field name="sequence" widget="handle"/>
+                    <field name="name"/>
+                    <field name="base_tipo"/>
+                    <field name="subproducto_ids" widget="many2many_tags"/>
+                    <field name="tarifa_origen"/>
+                    <field name="tarifa_manual"/>
+                    <field name="porcentaje" widget="percentage"/>
+                    <field name="active" widget="boolean_toggle" optional="hide"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="action_trilla_costo_plantilla" model="ir.actions.act_window">
+            <field name="name">Costos estándar</field>
+            <field name="res_model">secadora.trilla.costo.plantilla</field>
+            <field name="view_mode">list</field>
+            <field name="context">{'active_test': False}</field>
+        </record>
+
+    </data>
+</odoo>

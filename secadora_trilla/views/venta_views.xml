@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <record id="view_trilla_venta_list" model="ir.ui.view">
+            <field name="name">secadora.trilla.venta.list</field>
+            <field name="model">secadora.trilla.venta</field>
+            <field name="arch" type="xml">
+                <list string="Ventas de trilla" editable="bottom">
+                    <field name="lote_id"/>
+                    <field name="fecha"/>
+                    <field name="producto_id"/>
+                    <field name="tiquete" optional="hide"/>
+                    <field name="bultos" sum="Total"/>
+                    <field name="kg" sum="Total"/>
+                    <field name="diferencia_kg" optional="hide" sum="Total"/>
+                    <field name="precio_bulto" optional="hide"/>
+                    <field name="precio_kg"/>
+                    <field name="valor" sum="Total"/>
+                    <field name="cargue" optional="show" sum="Total"/>
+                    <field name="flete" optional="show" sum="Total"/>
+                    <field name="cliente_id"/>
+                    <field name="dueno_id" optional="show"/>
+                    <field name="placa" optional="show"/>
+                    <field name="factura_id" optional="show"/>
+                    <field name="factura_estado" optional="show" widget="badge"/>
+                    <field name="observaciones" optional="hide"/>
+                    <field name="currency_id" column_invisible="1"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="view_trilla_venta_search" model="ir.ui.view">
+            <field name="name">secadora.trilla.venta.search</field>
+            <field name="model">secadora.trilla.venta</field>
+            <field name="arch" type="xml">
+                <search>
+                    <field name="lote_id"/>
+                    <field name="producto_id"/>
+                    <field name="cliente_id"/>
+                    <field name="factura_id"/>
+                    <filter name="sin_factura" string="Sin factura"
+                            domain="[('factura_id', '=', False)]"/>
+                    <group>
+                        <filter name="g_lote" string="Lote" context="{'group_by': 'lote_id'}"/>
+                        <filter name="g_producto" string="Producto" context="{'group_by': 'producto_id'}"/>
+                        <filter name="g_cliente" string="Cliente" context="{'group_by': 'cliente_id'}"/>
+                        <filter name="g_mes" string="Mes" context="{'group_by': 'fecha:month'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+        <record id="action_trilla_venta" model="ir.actions.act_window">
+            <field name="name">Ventas de trilla</field>
+            <field name="res_model">secadora.trilla.venta</field>
+            <field name="view_mode">list</field>
+        </record>
+
+    </data>
+</odoo>

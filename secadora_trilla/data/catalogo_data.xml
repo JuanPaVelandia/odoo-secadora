@@ -1,0 +1,256 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <record id="producto_blanco" model="secadora.trilla.producto">
+            <field name="name">BTO ARROZ BLANCO 11%</field>
+            <field name="sequence">10</field>
+            <field name="peso_empaque">50</field>
+            <field name="precio_referencia">2858</field>
+        </record>
+        <record id="producto_cristal" model="secadora.trilla.producto">
+            <field name="name">CRISTAL X 50 KG</field>
+            <field name="sequence">20</field>
+            <field name="peso_empaque">50</field>
+            <field name="precio_referencia">1400</field>
+        </record>
+        <record id="producto_granza" model="secadora.trilla.producto">
+            <field name="name">GRANZA X 50 KG</field>
+            <field name="sequence">30</field>
+            <field name="peso_empaque">50</field>
+            <field name="precio_referencia">1200</field>
+        </record>
+        <record id="producto_re_entero" model="secadora.trilla.producto">
+            <field name="name">RE ENTERO X 50 KG</field>
+            <field name="sequence">40</field>
+            <field name="peso_empaque">50</field>
+            <field name="precio_referencia">1100</field>
+        </record>
+        <record id="producto_re_cristal" model="secadora.trilla.producto">
+            <field name="name">RE CRISTAL X 50 KG</field>
+            <field name="sequence">50</field>
+            <field name="peso_empaque">50</field>
+            <field name="precio_referencia">900</field>
+        </record>
+        <record id="producto_harina" model="secadora.trilla.producto">
+            <field name="name">HARINA X 40 KG</field>
+            <field name="sequence">60</field>
+            <field name="peso_empaque">40</field>
+            <field name="precio_referencia">1150</field>
+        </record>
+        <record id="producto_cascarilla" model="secadora.trilla.producto">
+            <field name="name">CASCARILLA</field>
+            <field name="sequence">70</field>
+            <field name="peso_empaque">0</field>
+            <field name="precio_referencia">300</field>
+        </record>
+        <record id="producto_pica" model="secadora.trilla.producto">
+            <field name="name">PICA</field>
+            <field name="sequence">80</field>
+            <field name="peso_empaque">0</field>
+            <field name="precio_referencia">0</field>
+        </record>
+
+        <record id="subproducto_excelso" model="secadora.trilla.subproducto">
+            <field name="name">Excelso</field>
+            <field name="sequence">10</field>
+            <field name="producto_venta_id" ref="producto_blanco"/>
+            <field name="en_rp" eval="True"/>
+            <field name="en_gp" eval="False"/>
+            <field name="en_ip" eval="True"/>
+            <field name="en_partido_seco" eval="False"/>
+        </record>
+        <record id="subproducto_partido" model="secadora.trilla.subproducto">
+            <field name="name">Partido</field>
+            <field name="sequence">20</field>
+            <field name="producto_venta_id" ref="producto_blanco"/>
+            <field name="en_rp" eval="True"/>
+            <field name="en_gp" eval="True"/>
+            <field name="en_ip" eval="False"/>
+            <field name="en_partido_seco" eval="True"/>
+        </record>
+        <record id="subproducto_cristal" model="secadora.trilla.subproducto">
+            <field name="name">Cristal</field>
+            <field name="sequence">30</field>
+            <field name="producto_venta_id" ref="producto_cristal"/>
+            <field name="en_rp" eval="True"/>
+            <field name="en_gp" eval="True"/>
+            <field name="en_ip" eval="False"/>
+            <field name="en_partido_seco" eval="True"/>
+        </record>
+        <record id="subproducto_granza" model="secadora.trilla.subproducto">
+            <field name="name">Granza</field>
+            <field name="sequence">40</field>
+            <field name="producto_venta_id" ref="producto_granza"/>
+            <field name="en_rp" eval="True"/>
+            <field name="en_gp" eval="True"/>
+            <field name="en_ip" eval="False"/>
+            <field name="en_partido_seco" eval="False"/>
+        </record>
+        <record id="subproducto_re_entero" model="secadora.trilla.subproducto">
+            <field name="name">R.E Entero</field>
+            <field name="sequence">50</field>
+            <field name="producto_venta_id" ref="producto_re_entero"/>
+            <field name="en_rp" eval="True"/>
+            <field name="en_gp" eval="False"/>
+            <field name="en_ip" eval="True"/>
+            <field name="en_partido_seco" eval="False"/>
+        </record>
+        <record id="subproducto_re_cristal" model="secadora.trilla.subproducto">
+            <field name="name">R.E Cristal</field>
+            <field name="sequence">60</field>
+            <field name="producto_venta_id" ref="producto_re_cristal"/>
+            <field name="en_rp" eval="True"/>
+            <field name="en_gp" eval="True"/>
+            <field name="en_ip" eval="False"/>
+            <field name="en_partido_seco" eval="False"/>
+        </record>
+        <record id="subproducto_harina" model="secadora.trilla.subproducto">
+            <field name="name">Harina</field>
+            <field name="sequence">70</field>
+            <field name="producto_venta_id" ref="producto_harina"/>
+            <field name="en_rp" eval="False"/>
+            <field name="en_gp" eval="False"/>
+            <field name="en_ip" eval="False"/>
+            <field name="en_partido_seco" eval="False"/>
+        </record>
+        <record id="subproducto_cascarilla" model="secadora.trilla.subproducto">
+            <field name="name">Cascarilla</field>
+            <field name="sequence">80</field>
+            <field name="producto_venta_id" ref="producto_cascarilla"/>
+            <field name="en_rp" eval="False"/>
+            <field name="en_gp" eval="False"/>
+            <field name="en_ip" eval="False"/>
+            <field name="en_partido_seco" eval="False"/>
+        </record>
+        <record id="subproducto_pica" model="secadora.trilla.subproducto">
+            <field name="name">Pica</field>
+            <field name="sequence">90</field>
+            <field name="producto_venta_id" ref="producto_pica"/>
+            <field name="en_rp" eval="False"/>
+            <field name="en_gp" eval="False"/>
+            <field name="en_ip" eval="False"/>
+            <field name="en_partido_seco" eval="False"/>
+        </record>
+
+        <record id="costo_plantilla_01" model="secadora.trilla.costo.plantilla">
+            <field name="name">Trilla</field>
+            <field name="sequence">10</field>
+            <field name="base_tipo">seco</field>
+            <field name="tarifa_origen">manual</field>
+            <field name="tarifa_manual">80</field>
+        </record>
+        <record id="costo_plantilla_02" model="secadora.trilla.costo.plantilla">
+            <field name="name">Transporte seco</field>
+            <field name="sequence">20</field>
+            <field name="base_tipo">seco</field>
+            <field name="tarifa_origen">manual</field>
+            <field name="tarifa_manual">10</field>
+        </record>
+        <record id="costo_plantilla_03" model="secadora.trilla.costo.plantilla">
+            <field name="name">Transporte blanco</field>
+            <field name="sequence">30</field>
+            <field name="base_tipo">kg</field>
+            <field name="subproducto_ids" eval="[(6, 0, [ref('subproducto_excelso'), ref('subproducto_partido')])]"/>
+            <field name="tarifa_origen">flete_ventas</field>
+            <field name="tarifa_manual">0</field>
+        </record>
+        <record id="costo_plantilla_04" model="secadora.trilla.costo.plantilla">
+            <field name="name">Transporte cristal</field>
+            <field name="sequence">40</field>
+            <field name="base_tipo">kg</field>
+            <field name="subproducto_ids" eval="[(6, 0, [ref('subproducto_cristal')])]"/>
+            <field name="tarifa_origen">flete_ventas</field>
+            <field name="tarifa_manual">0</field>
+        </record>
+        <record id="costo_plantilla_05" model="secadora.trilla.costo.plantilla">
+            <field name="name">Transporte harina</field>
+            <field name="sequence">50</field>
+            <field name="base_tipo">kg</field>
+            <field name="subproducto_ids" eval="[(6, 0, [ref('subproducto_harina')])]"/>
+            <field name="tarifa_origen">flete_ventas</field>
+            <field name="tarifa_manual">0</field>
+        </record>
+        <record id="costo_plantilla_06" model="secadora.trilla.costo.plantilla">
+            <field name="name">Cargue y descargue seco</field>
+            <field name="sequence">60</field>
+            <field name="base_tipo">seco</field>
+            <field name="tarifa_origen">manual</field>
+            <field name="tarifa_manual">8</field>
+        </record>
+        <record id="costo_plantilla_07" model="secadora.trilla.costo.plantilla">
+            <field name="name">Cargue y descargue blanco</field>
+            <field name="sequence">70</field>
+            <field name="base_tipo">kg</field>
+            <field name="subproducto_ids" eval="[(6, 0, [ref('subproducto_excelso'), ref('subproducto_partido')])]"/>
+            <field name="tarifa_origen">cargue_ventas</field>
+            <field name="tarifa_manual">0</field>
+        </record>
+        <record id="costo_plantilla_08" model="secadora.trilla.costo.plantilla">
+            <field name="name">Cargue y descargue cristal</field>
+            <field name="sequence">80</field>
+            <field name="base_tipo">kg</field>
+            <field name="subproducto_ids" eval="[(6, 0, [ref('subproducto_cristal')])]"/>
+            <field name="tarifa_origen">cargue_ventas</field>
+            <field name="tarifa_manual">0</field>
+        </record>
+        <record id="costo_plantilla_09" model="secadora.trilla.costo.plantilla">
+            <field name="name">Cargue y descargue harina</field>
+            <field name="sequence">90</field>
+            <field name="base_tipo">kg</field>
+            <field name="subproducto_ids" eval="[(6, 0, [ref('subproducto_harina')])]"/>
+            <field name="tarifa_origen">cargue_ventas</field>
+            <field name="tarifa_manual">0</field>
+        </record>
+        <record id="costo_plantilla_10" model="secadora.trilla.costo.plantilla">
+            <field name="name">Empaques arroz</field>
+            <field name="sequence">100</field>
+            <field name="base_tipo">bultos</field>
+            <field name="subproducto_ids" eval="[(6, 0, [ref('subproducto_excelso'), ref('subproducto_partido')])]"/>
+            <field name="tarifa_origen">manual</field>
+            <field name="tarifa_manual">1293</field>
+        </record>
+        <record id="costo_plantilla_11" model="secadora.trilla.costo.plantilla">
+            <field name="name">Empaques cristal</field>
+            <field name="sequence">110</field>
+            <field name="base_tipo">bultos</field>
+            <field name="subproducto_ids" eval="[(6, 0, [ref('subproducto_cristal')])]"/>
+            <field name="tarifa_origen">manual</field>
+            <field name="tarifa_manual">1725</field>
+        </record>
+        <record id="costo_plantilla_12" model="secadora.trilla.costo.plantilla">
+            <field name="name">Empaques sin impresión</field>
+            <field name="sequence">120</field>
+            <field name="base_tipo">bultos</field>
+            <field name="subproducto_ids" eval="[(6, 0, [ref('subproducto_granza'), ref('subproducto_re_entero'), ref('subproducto_re_cristal')])]"/>
+            <field name="tarifa_origen">manual</field>
+            <field name="tarifa_manual">862</field>
+        </record>
+        <record id="costo_plantilla_13" model="secadora.trilla.costo.plantilla">
+            <field name="name">Empaque harina</field>
+            <field name="sequence">130</field>
+            <field name="base_tipo">bultos</field>
+            <field name="subproducto_ids" eval="[(6, 0, [ref('subproducto_harina')])]"/>
+            <field name="tarifa_origen">manual</field>
+            <field name="tarifa_manual">1659</field>
+        </record>
+        <record id="costo_plantilla_14" model="secadora.trilla.costo.plantilla">
+            <field name="name">ICA (0,6%)</field>
+            <field name="sequence">140</field>
+            <field name="base_tipo">valor</field>
+            <field name="subproducto_ids" eval="[(6, 0, [ref('subproducto_excelso'), ref('subproducto_partido')])]"/>
+            <field name="tarifa_origen">manual</field>
+            <field name="tarifa_manual">1</field>
+            <field name="porcentaje">0.006</field>
+        </record>
+        <record id="costo_plantilla_15" model="secadora.trilla.costo.plantilla">
+            <field name="name">Cuota de fomento (0,5%)</field>
+            <field name="sequence">150</field>
+            <field name="base_tipo">seco</field>
+            <field name="tarifa_origen">manual</field>
+            <field name="tarifa_manual">1800</field>
+            <field name="porcentaje">0.005</field>
+        </record>
+
+    </data>
+</odoo>
