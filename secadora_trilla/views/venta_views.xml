@@ -18,7 +18,9 @@
                     <field name="precio_kg"/>
                     <field name="valor" sum="Total"/>
                     <field name="cargue" optional="show" sum="Total"/>
+                    <field name="pagamos_flete" optional="show"/>
                     <field name="flete" optional="show" sum="Total"/>
+                    <field name="flete_id" optional="hide"/>
                     <field name="cliente_id"/>
                     <field name="dueno_id" optional="show"/>
                     <field name="placa" optional="show"/>

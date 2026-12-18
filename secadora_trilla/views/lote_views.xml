@@ -28,6 +28,10 @@
                                     icon="fa-file-text-o" invisible="not factura_count">
                                 <field name="factura_count" widget="statinfo" string="Facturas"/>
                             </button>
+                            <button name="action_ver_fletes" type="object" class="oe_stat_button"
+                                    icon="fa-truck" invisible="not flete_count">
+                                <field name="flete_count" widget="statinfo" string="Fletes"/>
+                            </button>
                             <button name="action_ver_inventario" type="object" class="oe_stat_button"
                                     icon="fa-cubes" invisible="state == 'en_trilla'">
                                 <span class="o_stat_text">Inventario</span>
@@ -42,6 +46,8 @@
                                 <field name="trilladora_id" readonly="state == 'cerrado'"/>
                                 <field name="cosecha_id" readonly="state == 'cerrado'"/>
                                 <field name="variedad_id" readonly="state == 'cerrado'"/>
+                                <field name="lugar_trilla_id" readonly="state == 'cerrado'"/>
+                                <field name="origen_seco_id" readonly="state == 'cerrado'"/>
                                 <field name="company_id" readonly="state != 'en_trilla'"
                                        options="{'no_create': True}"/>
                                 <field name="ventas_por_facturar" invisible="1"/>
@@ -51,6 +57,9 @@
                                 <field name="kg_seco_trilladora" readonly="state == 'cerrado'"/>
                                 <field name="kg_seco"/>
                                 <field name="diferencia_envio" invisible="not diferencia_envio"/>
+                                <field name="flete_entradas_nuestro" readonly="state == 'cerrado'"/>
+                                <field name="flete_ventas_nuestro" readonly="state == 'cerrado'"/>
+                                <field name="total_fletes" invisible="not flete_count"/>
                                 <field name="currency_id" invisible="1"/>
                             </group>
                         </group>
@@ -75,13 +84,20 @@
                         </div>
                         <notebook>
                             <page string="Entradas de seco" name="entradas">
-                                <field name="entrada_ids" readonly="state == 'cerrado'">
+                                <field name="entrada_ids" readonly="state == 'cerrado'"
+                                       context="{'default_pagamos_flete': flete_entradas_nuestro}">
                                     <list editable="bottom">
                                         <field name="pesaje_id" optional="show"/>
                                         <field name="fecha"/>
                                         <field name="tiquete"/>
-                                        <field name="placa"/>
+                                        <field name="vehiculo_id" optional="show"/>
+                                        <field name="placa" optional="hide"/>
+                                        <field name="origen_id" optional="show"/>
                                         <field name="kg" sum="Total"/>
+                                        <field name="pagamos_flete" widget="boolean_toggle"/>
+                                        <field name="flete_id" optional="show"/>
+                                        <field name="flete_costo" sum="Total" optional="show"/>
+                                        <field name="flete_estado" optional="hide" widget="badge"/>
                                         <field name="observaciones" optional="show"/>
                                     </list>
                                 </field>
@@ -108,7 +124,8 @@
                                 </field>
                             </page>
                             <page string="Ventas" name="ventas">
-                                <field name="venta_ids" readonly="state == 'cerrado'">
+                                <field name="venta_ids" readonly="state == 'cerrado'"
+                                       context="{'default_pagamos_flete': flete_ventas_nuestro}">
                                     <list editable="bottom">
                                         <field name="fecha"/>
                                         <field name="producto_id"/>
@@ -121,10 +138,15 @@
                                         <field name="valor" sum="Total"/>
                                         <field name="cargue_kg" optional="show"/>
                                         <field name="cargue" optional="show" sum="Total"/>
+                                        <field name="cliente_id"/>
+                                        <field name="vehiculo_id" optional="show"/>
+                                        <field name="placa" optional="hide"/>
+                                        <field name="destino_id" optional="show"/>
+                                        <field name="pagamos_flete" widget="boolean_toggle"/>
                                         <field name="flete_kg" optional="show"/>
                                         <field name="flete" optional="show" sum="Total"/>
-                                        <field name="cliente_id"/>
-                                        <field name="placa" optional="show"/>
+                                        <field name="flete_id" optional="hide"/>
+                                        <field name="flete_estado" optional="hide" widget="badge"/>
                                         <field name="factura_id" optional="show"/>
                                         <field name="factura_estado" optional="show" widget="badge"/>
                                         <field name="observaciones" optional="show"/>

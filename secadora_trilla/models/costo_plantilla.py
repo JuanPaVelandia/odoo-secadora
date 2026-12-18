@@ -12,6 +12,7 @@ BASE_TIPO = [
 
 TARIFA_ORIGEN = [
     ('manual', 'Manual'),
+    ('fletes_entradas', 'Fletes del seco que pagamos'),
     ('flete_ventas', 'Flete promedio de las ventas'),
     ('cargue_ventas', 'Cargue promedio de las ventas'),
 ]

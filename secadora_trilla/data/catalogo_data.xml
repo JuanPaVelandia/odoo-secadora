@@ -144,8 +144,8 @@
             <field name="name">Transporte seco</field>
             <field name="sequence">20</field>
             <field name="base_tipo">seco</field>
-            <field name="tarifa_origen">manual</field>
-            <field name="tarifa_manual">10</field>
+            <field name="tarifa_origen">fletes_entradas</field>
+            <field name="tarifa_manual">0</field>
         </record>
         <record id="costo_plantilla_03" model="secadora.trilla.costo.plantilla">
             <field name="name">Transporte blanco</field>

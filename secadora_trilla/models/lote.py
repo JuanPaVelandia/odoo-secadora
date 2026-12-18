@@ -45,6 +45,27 @@ class TrillaLote(models.Model):
         'account.analytic.account', string='Cosecha', tracking=True,
         domain=lambda self: self.env['account.analytic.account']._secadora_dominio_cosecha())
     variedad_id = fields.Many2one('secadora.variedad.arroz', string='Variedad')
+
+    # --- Transporte ---
+    lugar_trilla_id = fields.Many2one(
+        'secadora.lugar', string='Lugar de la trilladora', tracking=True,
+        default=lambda self: self._lugar_por_nombre('FEDEARROZ PLANTA PORE'),
+        help='Destino del seco y origen de las ventas: con él se busca la tarifa de los fletes.')
+    origen_seco_id = fields.Many2one(
+        'secadora.lugar', string='Origen del seco',
+        default=lambda self: self._lugar_por_nombre('SECADORA LA GRAN COLOMBIA'),
+        help='De dónde sale el seco, si el viaje no tiene pesaje.')
+    flete_entradas_nuestro = fields.Boolean(
+        string='Pagamos el flete del seco', default=True,
+        help='Valor inicial de "Pagamos el flete" en los viajes de seco nuevos.')
+    flete_ventas_nuestro = fields.Boolean(
+        string='Pagamos el flete de las ventas', default=False,
+        help='Valor inicial de "Pagamos el flete" en las ventas nuevas.')
+    flete_ids = fields.One2many('secadora.flete', 'trilla_lote_id', string='Fletes')
+    flete_count = fields.Integer(compute='_compute_flete_count')
+    total_fletes = fields.Monetary(
+        string='Fletes que pagamos', compute='_compute_flete_count',
+        help='Suma de los fletes de Transporte enlazados al lote (sin cancelados).')
     notas = fields.Text(string='Notas')
 
     entrada_ids = fields.One2many('secadora.trilla.entrada', 'lote_id', string='Entradas de seco')
@@ -230,6 +251,26 @@ class TrillaLote(models.Model):
                 '<th style="text-align:right">Saldo (bultos)</th><th style="text-align:right">Precio prom. $/kg</th>'
                 '<th style="text-align:right">Flete prom. $/kg</th></tr></thead><tbody>{}</tbody></table>'
             ).format(Markup('').join(filas))
+
+    @api.model
+    def _lugar_por_nombre(self, nombre):
+        return self.env['secadora.lugar'].search([('name', '=ilike', nombre)], limit=1)
+
+    def _compute_flete_count(self):
+        for rec in self:
+            fletes = rec.sudo().flete_ids.filtered(lambda f: f.state != 'cancelado')
+            rec.flete_count = len(fletes)
+            rec.total_fletes = sum(fletes.mapped('costo_total'))
+
+    def action_ver_fletes(self):
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': 'Fletes',
+            'res_model': 'secadora.flete',
+            'view_mode': 'list,form',
+            'domain': [('trilla_lote_id', '=', self.id)],
+        }
 
     @api.depends('venta_ids.factura_id', 'venta_ids.kg')
     def _compute_facturas(self):

@@ -16,3 +16,8 @@ access_trilla_subproducto_admin,secadora.trilla.subproducto.admin,model_secadora
 access_trilla_costo_plantilla_usuario,secadora.trilla.costo_plantilla.usuario,model_secadora_trilla_costo_plantilla,group_trilla_usuario,1,0,0,0
 access_trilla_costo_plantilla_admin,secadora.trilla.costo_plantilla.admin,model_secadora_trilla_costo_plantilla,group_trilla_admin,1,1,1,1
 access_trilla_facturar_wizard_usuario,secadora.trilla.facturar.wizard.usuario,model_secadora_trilla_facturar_wizard,group_trilla_usuario,1,1,1,1
+access_trilla_flete_lectura,secadora.flete.trilla,secadora_transporte.model_secadora_flete,group_trilla_usuario,1,0,0,0
+access_trilla_vehiculo_lectura,secadora.vehiculo.trilla,bascula.model_secadora_vehiculo,group_trilla_usuario,1,0,0,0
+access_trilla_lugar_lectura,secadora.lugar.trilla,secadora_maestros.model_secadora_lugar,group_trilla_usuario,1,0,0,0
+access_trilla_conductor_lectura,secadora.conductor.trilla,bascula.model_secadora_conductor,group_trilla_usuario,1,0,0,0
+access_trilla_transportadora_lectura,secadora.transportadora.trilla,bascula.model_secadora_transportadora,group_trilla_usuario,1,0,0,0

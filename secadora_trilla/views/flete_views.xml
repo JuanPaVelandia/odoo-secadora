@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="view_secadora_flete_form_trilla" model="ir.ui.view">
+            <field name="name">secadora.flete.form.trilla</field>
+            <field name="model">secadora.flete</field>
+            <field name="inherit_id" ref="secadora_transporte.view_secadora_flete_form"/>
+            <field name="arch" type="xml">
+                <field name="pesaje_id" position="after">
+                    <field name="trilla_lote_id" invisible="not trilla_lote_id"/>
+                </field>
+            </field>
+        </record>
+    </data>
+</odoo>
