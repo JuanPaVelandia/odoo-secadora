@@ -100,6 +100,9 @@
                         <group>
                             <field name="fecha_inicio" readonly="state == 'facturado'"/>
                             <field name="modalidad_salida" readonly="state == 'facturado'"/>
+                            <field name="liquidar_sin_salida"
+                                   groups="bascula.group_bascula_admin"
+                                   readonly="state not in ('borrador', 'en_proceso')"/>
                             <field name="factura_id" readonly="1"/>
                             <field name="company_id" invisible="1"/>
                         </group>

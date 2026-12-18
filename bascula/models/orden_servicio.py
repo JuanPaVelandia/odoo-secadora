@@ -131,6 +131,14 @@ class OrdenServicio(models.Model):
             'salida define su forma: si el pesaje tiene bultos a despachar sale '
             'en bultos; si no, a granel.')
 
+    liquidar_sin_salida = fields.Boolean(
+        string='Liquidar sin salida',
+        tracking=True,
+        copy=False,
+        help='Permite liquidar la orden sin pesajes de salida ni bultos. Para '
+             'cobros especiales, como deudas anteriores a Odoo. Solo la puede '
+             'marcar un Administrador de Báscula.')
+
     # ==================== REGISTRO DE BULTOS ====================
 
     registro_bultos_ids = fields.One2many(
@@ -579,8 +587,11 @@ class OrdenServicio(models.Model):
                 raise UserError('Debe seleccionar una Modalidad de Salida antes de liquidar.')
 
             # Validar que haya al menos un pesaje de salida o bultos registrados
-            if not record.pesaje_salida_ids and not record.registro_bultos_ids:
-                raise UserError('Debe registrar al menos un pesaje de salida o bultos antes de liquidar.')
+            if (not record.liquidar_sin_salida
+                    and not record.pesaje_salida_ids and not record.registro_bultos_ids):
+                raise UserError('Debe registrar al menos un pesaje de salida o bultos antes de liquidar. '
+                                'Si es un cobro sin salida física, un Administrador de Báscula '
+                                'puede marcar "Liquidar sin salida".')
 
             record.write({'state': 'listo_liquidar', 'fecha_fin': fields.Datetime.now()})
 
