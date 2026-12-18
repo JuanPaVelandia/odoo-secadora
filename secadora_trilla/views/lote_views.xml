@@ -13,9 +13,10 @@
                         <button name="action_cerrar" string="Cerrar" type="object"
                                 class="oe_highlight" invisible="state != 'liquidado'"
                                 confirm="Al cerrar el lote ya no se podrá editar. ¿Continuar?"/>
+                        <!-- Se despacha y factura antes de conocer el rendimiento final:
+                             facturar no espera a liquidar. -->
                         <button name="action_facturar" string="Facturar ventas" type="object"
-                                class="oe_highlight"
-                                invisible="state == 'en_trilla' or not ventas_por_facturar"/>
+                                invisible="state == 'cerrado' or not ventas_por_facturar"/>
                         <button name="action_reabrir" string="Reabrir" type="object"
                                 invisible="state == 'en_trilla'"
                                 confirm="El inventario del lote se deja en cero hasta volver a liquidar. ¿Continuar?"
