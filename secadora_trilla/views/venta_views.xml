@@ -23,7 +23,7 @@
                     <field name="cargue" optional="hide" sum="Total"/>
                     <field name="vehiculo_id" optional="show"/>
                     <field name="placa" optional="hide"/>
-                    <field name="origen_id" optional="hide"/>
+                    <field name="origen_id" options="{'no_create': True}"/>
                     <field name="destino_id" optional="show"/>
                     <field name="pagamos_flete" widget="boolean_toggle"/>
                     <field name="flete_kg" optional="show"/>
@@ -54,6 +54,7 @@
                     <group>
                         <filter name="g_dueno" string="Dueño" context="{'group_by': 'company_id'}"/>
                         <filter name="g_producto" string="Producto" context="{'group_by': 'producto_id'}"/>
+                        <filter name="g_maquila" string="Maquila" context="{'group_by': 'origen_id'}"/>
                         <filter name="g_cliente" string="Cliente" context="{'group_by': 'cliente_id'}"/>
                         <filter name="g_mes" string="Mes" context="{'group_by': 'fecha:month'}"/>
                     </group>
@@ -79,6 +80,7 @@
             <field name="arch" type="xml">
                 <list string="Saldos de trilla">
                     <field name="company_id"/>
+                    <field name="lugar_id"/>
                     <field name="producto_id"/>
                     <field name="kg_producido" sum="Total"/>
                     <field name="kg_vendido" sum="Total"/>

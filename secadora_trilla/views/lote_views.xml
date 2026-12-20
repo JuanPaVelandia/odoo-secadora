@@ -43,18 +43,14 @@
                                 <field name="trilladora_id" readonly="state == 'cerrado'"/>
                                 <field name="cosecha_id" readonly="state == 'cerrado'"/>
                                 <field name="variedad_id" readonly="state == 'cerrado'"/>
-                                <field name="lugar_trilla_id" readonly="state == 'cerrado'"/>
-                                <field name="origen_seco_id" readonly="state == 'cerrado'"/>
+                                <field name="lugar_trilla_id" readonly="state != 'en_trilla'"
+                                       options="{'no_create': True}"/>
                                 <field name="company_id" readonly="state != 'en_trilla'"
                                        options="{'no_create': True}"/>
                             </group>
                             <group>
-                                <field name="kg_enviado"/>
-                                <field name="kg_seco_trilladora" readonly="state == 'cerrado'"/>
-                                <field name="kg_seco"/>
-                                <field name="diferencia_envio" invisible="not diferencia_envio"/>
-                                <field name="flete_entradas_nuestro" readonly="state == 'cerrado'"/>
-                                <field name="total_fletes" invisible="not flete_count"/>
+                                <field name="kg_seco" readonly="state == 'cerrado'"/>
+                                <field name="total_fletes" invisible="not total_fletes"/>
                                 <field name="currency_id" invisible="1"/>
                             </group>
                         </group>
@@ -72,28 +68,31 @@
                                 <field name="pct_ip" widget="percentage"/>
                             </group>
                         </group>
+                        <div class="alert alert-warning" role="alert" invisible="kg_seco_sin_envio &lt; 1">
+                            La maquila reporta más seco trillado del que hay registrado como enviado:
+                            <field name="kg_seco_sin_envio" class="oe_inline"/> kg sin envío. Faltan
+                            pesajes de salida con tipo "Servicio de trilla" a esta maquila.
+                        </div>
                         <div class="alert alert-warning" role="alert"
                              invisible="diferencia_resultado &lt; 1 and diferencia_resultado &gt; -1 or not kg_resultado">
                             Los subproductos no suman el seco: faltan por repartir
                             <field name="diferencia_resultado" class="oe_inline"/> kg.
                         </div>
                         <notebook>
-                            <page string="Entradas de seco" name="entradas">
-                                <field name="entrada_ids" readonly="state == 'cerrado'"
-                                       context="{'default_pagamos_flete': flete_entradas_nuestro}">
-                                    <list editable="bottom">
-                                        <field name="pesaje_id" optional="show"/>
+                            <page string="Seco consumido (PEPS)" name="seco">
+                                <p class="text-muted">
+                                    El seco se envía con pesajes de salida tipo "Servicio de trilla" y se
+                                    acumula en la maquila. Cada trilla consume esos envíos en orden de
+                                    llegada (PEPS); de aquí sale el flete del seco del lote.
+                                </p>
+                                <field name="consumo_ids">
+                                    <list>
                                         <field name="fecha"/>
-                                        <field name="tiquete"/>
-                                        <field name="vehiculo_id" optional="show"/>
-                                        <field name="placa" optional="hide"/>
-                                        <field name="origen_id" optional="show"/>
+                                        <field name="pesaje_id"/>
+                                        <field name="placa"/>
                                         <field name="kg" sum="Total"/>
-                                        <field name="pagamos_flete" widget="boolean_toggle"/>
-                                        <field name="flete_id" optional="show"/>
-                                        <field name="flete_costo" sum="Total" optional="show"/>
-                                        <field name="flete_estado" optional="hide" widget="badge"/>
-                                        <field name="observaciones" optional="show"/>
+                                        <field name="flete" sum="Total"/>
+                                        <field name="currency_id" column_invisible="1"/>
                                     </list>
                                 </field>
                             </page>
@@ -206,7 +205,7 @@
                     <field name="name"/>
                     <field name="fecha"/>
                     <field name="company_id" string="Dueño"/>
-                    <field name="trilladora_id" optional="show"/>
+                    <field name="lugar_trilla_id"/>
                     <field name="cosecha_id" optional="show"/>
                     <field name="kg_seco" sum="Total"/>
                     <field name="total_neto" sum="Total"/>
@@ -233,6 +232,7 @@
                     <filter name="cerrados" string="Cerrados" domain="[('state', '=', 'cerrado')]"/>
                     <group>
                         <filter name="g_dueno" string="Dueño" context="{'group_by': 'company_id'}"/>
+                        <filter name="g_maquila" string="Maquila" context="{'group_by': 'lugar_trilla_id'}"/>
                         <filter name="g_cosecha" string="Cosecha" context="{'group_by': 'cosecha_id'}"/>
                         <filter name="g_estado" string="Estado" context="{'group_by': 'state'}"/>
                     </group>

@@ -1,8 +1,6 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
 access_trilla_lote_usuario,secadora.trilla.lote.usuario,model_secadora_trilla_lote,group_trilla_usuario,1,1,1,0
 access_trilla_lote_admin,secadora.trilla.lote.admin,model_secadora_trilla_lote,group_trilla_admin,1,1,1,1
-access_trilla_entrada_usuario,secadora.trilla.entrada.usuario,model_secadora_trilla_entrada,group_trilla_usuario,1,1,1,1
-access_trilla_entrada_admin,secadora.trilla.entrada.admin,model_secadora_trilla_entrada,group_trilla_admin,1,1,1,1
 access_trilla_resultado_usuario,secadora.trilla.resultado.usuario,model_secadora_trilla_resultado,group_trilla_usuario,1,1,1,1
 access_trilla_resultado_admin,secadora.trilla.resultado.admin,model_secadora_trilla_resultado,group_trilla_admin,1,1,1,1
 access_trilla_venta_usuario,secadora.trilla.venta.usuario,model_secadora_trilla_venta,group_trilla_usuario,1,1,1,1
@@ -24,3 +22,6 @@ access_trilla_transportadora_lectura,secadora.transportadora.trilla,bascula.mode
 access_trilla_asignacion_usuario,secadora.trilla.asignacion.usuario,model_secadora_trilla_asignacion,group_trilla_usuario,1,0,0,0
 access_trilla_asignacion_admin,secadora.trilla.asignacion.admin,model_secadora_trilla_asignacion,group_trilla_admin,1,0,0,0
 access_trilla_saldo_usuario,secadora.trilla.saldo.usuario,model_secadora_trilla_saldo,group_trilla_usuario,1,0,0,0
+access_trilla_consumo_usuario,secadora.trilla.consumo.usuario,model_secadora_trilla_consumo,group_trilla_usuario,1,0,0,0
+access_trilla_saldo_seco_usuario,secadora.trilla.saldo.seco.usuario,model_secadora_trilla_saldo_seco,group_trilla_usuario,1,0,0,0
+access_trilla_pesaje_lectura,secadora.pesaje.trilla,bascula.model_secadora_pesaje,group_trilla_usuario,1,0,0,0

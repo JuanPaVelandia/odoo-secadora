@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <!-- Salida de seco a una maquila de trilla: no es venta ni servicio
+             nuestro; suma al seco del dueño en la maquila. -->
+        <record id="tipo_operacion_trilla" model="secadora.tipo.operacion">
+            <field name="name">Servicio de trilla</field>
+            <field name="codigo">TRILLA</field>
+            <field name="direccion_fija">salida</field>
+            <field name="sequence">60</field>
+            <field name="afecta_inventario" eval="False"/>
+            <field name="genera_factura" eval="False"/>
+            <field name="es_servicio" eval="False"/>
+            <field name="es_compraventa" eval="False"/>
+            <field name="requiere_precio" eval="False"/>
+            <field name="descripcion">Envío de arroz seco a una maquila de trilla (Fedearroz u otro molino). El destino debe ser una maquila; los kilos suman al seco que el dueño tiene allá y las trillas lo consumen en orden de llegada.</field>
+        </record>
+
+        <!-- La maquila con la que se arrancó -->
+        <function model="secadora.lugar" name="_trilla_marcar_fedearroz"/>
+
+    </data>
+</odoo>

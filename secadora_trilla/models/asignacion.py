@@ -17,6 +17,7 @@ class TrillaAsignacion(models.Model):
     _order = 'fecha, venta_id, id'
 
     company_id = fields.Many2one('res.company', string='Dueño', required=True, index=True)
+    lugar_id = fields.Many2one('secadora.lugar', string='Maquila', index=True)
     currency_id = fields.Many2one(related='company_id.currency_id')
     venta_id = fields.Many2one(
         'secadora.trilla.venta', string='Venta', required=True,
@@ -69,21 +70,21 @@ class TrillaAsignacion(models.Model):
                                  + ([('producto_id', 'in', productos.ids)] if productos else []))
             viejas.unlink()
 
-            # Producción por producto, en capas ordenadas por fecha de trilla.
+            # Producción por maquila y producto, en capas ordenadas por fecha de trilla.
             capas = {}
             for r in resultados:
-                prod = r.subproducto_id.producto_venta_id
-                capas.setdefault(prod.id, {}).setdefault(r.lote_id, 0.0)
-                capas[prod.id][r.lote_id] += r.kg
+                clave = (r.lote_id.lugar_trilla_id.id, r.subproducto_id.producto_venta_id.id)
+                capas.setdefault(clave, {}).setdefault(r.lote_id, 0.0)
+                capas[clave][r.lote_id] += r.kg
             colas = {
-                prod_id: sorted(([lote, kg] for lote, kg in por_lote.items()),
+                clave: sorted(([lote, kg] for lote, kg in por_lote.items()),
                                 key=lambda c: (c[0].fecha, c[0].id))
-                for prod_id, por_lote in capas.items()
+                for clave, por_lote in capas.items()
             }
 
             vals = []
             for venta in ventas:
-                cola = colas.get(venta.producto_id.id, [])
+                cola = colas.get((venta.origen_id.id, venta.producto_id.id), [])
                 restante = venta.kg
                 while restante > 0.0001:
                     while cola and cola[0][1] <= 0.0001:
@@ -97,6 +98,7 @@ class TrillaAsignacion(models.Model):
                     vals.append({
                         'company_id': company.id,
                         'venta_id': venta.id,
+                        'lugar_id': venta.origen_id.id,
                         'lote_id': lote.id if lote else False,
                         'producto_id': venta.producto_id.id,
                         'fecha': venta.fecha,

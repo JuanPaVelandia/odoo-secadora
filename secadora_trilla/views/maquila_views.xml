@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <record id="view_secadora_lugar_form_trilla" model="ir.ui.view">
+            <field name="name">secadora.lugar.form.trilla</field>
+            <field name="model">secadora.lugar</field>
+            <field name="inherit_id" ref="secadora_maestros.view_secadora_lugar_form"/>
+            <field name="arch" type="xml">
+                <field name="incluir_reporte_produccion" position="after">
+                    <field name="es_trilladora"/>
+                    <field name="trilladora_partner_id" invisible="not es_trilladora"/>
+                </field>
+            </field>
+        </record>
+
+        <record id="view_trilla_maquila_list" model="ir.ui.view">
+            <field name="name">secadora.lugar.list.maquila</field>
+            <field name="model">secadora.lugar</field>
+            <field name="arch" type="xml">
+                <list string="Maquilas de trilla">
+                    <field name="name"/>
+                    <field name="trilladora_partner_id"/>
+                    <field name="municipio"/>
+                    <field name="contacto"/>
+                    <field name="telefono"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="action_trilla_maquila" model="ir.actions.act_window">
+            <field name="name">Maquilas de trilla</field>
+            <field name="res_model">secadora.lugar</field>
+            <field name="view_mode">list,form</field>
+            <field name="view_id" ref="view_trilla_maquila_list"/>
+            <field name="domain">[('es_trilladora', '=', True)]</field>
+            <field name="context">{'default_es_trilladora': True}</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">Registre los molinos que les trillan</p>
+                <p>Una maquila es un lugar marcado como "Maquila de trilla". Los pesajes de
+                   salida tipo "Servicio de trilla" deben ir a una de ellas.</p>
+            </field>
+        </record>
+
+        <record id="view_trilla_saldo_seco_list" model="ir.ui.view">
+            <field name="name">secadora.trilla.saldo.seco.list</field>
+            <field name="model">secadora.trilla.saldo.seco</field>
+            <field name="arch" type="xml">
+                <list string="Seco en maquilas">
+                    <field name="company_id"/>
+                    <field name="lugar_id"/>
+                    <field name="envios"/>
+                    <field name="ultimo_envio"/>
+                    <field name="kg_enviado" sum="Total"/>
+                    <field name="kg_trillado" sum="Total"/>
+                    <field name="kg_saldo" sum="Total" decoration-danger="kg_saldo &lt; 0" class="fw-bold"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="action_trilla_saldo_seco" model="ir.actions.act_window">
+            <field name="name">Seco en maquilas</field>
+            <field name="res_model">secadora.trilla.saldo.seco</field>
+            <field name="view_mode">list</field>
+            <field name="help" type="html">
+                <p>Seco enviado con pesajes "Servicio de trilla" menos lo que reportan trillado los lotes.</p>
+            </field>
+        </record>
+
+        <record id="action_trilla_envios" model="ir.actions.act_window">
+            <field name="name">Envíos a trilla</field>
+            <field name="res_model">secadora.pesaje</field>
+            <field name="view_mode">list,form</field>
+            <field name="domain">[('es_envio_trilla', '=', True)]</field>
+        </record>
+
+    </data>
+</odoo>

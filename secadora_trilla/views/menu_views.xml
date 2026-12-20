@@ -20,8 +20,20 @@
                   action="action_trilla_venta"
                   sequence="20"/>
 
+        <menuitem id="menu_trilla_seco"
+                  name="Seco en maquilas"
+                  parent="menu_trilla"
+                  action="action_trilla_saldo_seco"
+                  sequence="5"/>
+
+        <menuitem id="menu_trilla_envios"
+                  name="Envíos a trilla"
+                  parent="menu_trilla"
+                  action="action_trilla_envios"
+                  sequence="6"/>
+
         <menuitem id="menu_trilla_saldos"
-                  name="Saldos"
+                  name="Saldos de producto"
                   parent="menu_trilla"
                   action="action_trilla_saldo"
                   sequence="30"/>
@@ -31,6 +43,12 @@
                   parent="menu_trilla"
                   sequence="90"
                   groups="group_trilla_admin"/>
+
+        <menuitem id="menu_trilla_maquilas"
+                  name="Maquilas"
+                  parent="menu_trilla_config"
+                  action="action_trilla_maquila"
+                  sequence="5"/>
 
         <menuitem id="menu_trilla_productos"
                   name="Productos de venta"

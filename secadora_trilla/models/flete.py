@@ -10,10 +10,6 @@ ESTADOS_EDITABLES = ('borrador', 'confirmado', 'en_ruta', 'entregado')
 class SecadoraFlete(models.Model):
     _inherit = 'secadora.flete'
 
-    trilla_lote_id = fields.Many2one(
-        'secadora.trilla.lote', string='Lote de trilla', index='btree_not_null',
-        copy=False, readonly=True,
-        help='Lote de trilla cuyo viaje (envío de seco o venta) paga este flete.')
     trilla_venta_id = fields.Many2one(
         'secadora.trilla.venta', string='Venta de trilla', index='btree_not_null',
         copy=False, readonly=True)
@@ -23,8 +19,9 @@ class SecadoraFlete(models.Model):
 
 
 class TrillaFleteMixin(models.AbstractModel):
-    """Lo común de entradas y ventas: decidir si pagamos el flete y
-    mantener el flete de Transporte enlazado al viaje."""
+    """Viaje que puede llevar flete: decidir si lo pagamos y mantener el
+    flete de Transporte enlazado. Hoy lo usan las ventas; los envíos de seco
+    usan el flete que genera su pesaje."""
     _name = 'secadora.trilla.flete.mixin'
     _description = 'Viaje de trilla con flete'
 
@@ -43,11 +40,11 @@ class TrillaFleteMixin(models.AbstractModel):
         raise NotImplementedError
 
     def _flete_empresa(self):
-        return self.lote_id.company_id
+        raise NotImplementedError
 
     def _flete_enlace(self):
         """Campos del flete que lo enlazan al viaje de trilla."""
-        return {'trilla_lote_id': self.lote_id.id}
+        raise NotImplementedError
 
     def _flete_existente(self):
         """Flete que ya existe para el viaje (p. ej. el del pesaje)."""

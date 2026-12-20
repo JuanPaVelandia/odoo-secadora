@@ -7,7 +7,7 @@
             <field name="inherit_id" ref="secadora_transporte.view_secadora_flete_form"/>
             <field name="arch" type="xml">
                 <field name="pesaje_id" position="after">
-                    <field name="trilla_lote_id" invisible="not trilla_lote_id"/>
+                    <field name="trilla_venta_id" invisible="not trilla_venta_id"/>
                 </field>
             </field>
         </record>

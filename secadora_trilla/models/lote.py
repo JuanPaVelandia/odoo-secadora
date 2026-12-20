@@ -38,7 +38,8 @@ class TrillaLote(models.Model):
     currency_id = fields.Many2one(related='company_id.currency_id')
     trilladora_id = fields.Many2one(
         'res.partner', string='Trilladora', tracking=True,
-        help='Quien presta el servicio de trilla (Fedearroz).')
+        compute='_compute_trilladora_id', store=True, readonly=False,
+        help='Proveedor que factura la trilla; sale de la maquila.')
     dueno_id = fields.Many2one(
         related='company_id.partner_id', store=True, string='Contacto del dueño')
     cosecha_id = fields.Many2one(
@@ -46,26 +47,25 @@ class TrillaLote(models.Model):
         domain=lambda self: self.env['account.analytic.account']._secadora_dominio_cosecha())
     variedad_id = fields.Many2one('secadora.variedad.arroz', string='Variedad')
 
-    # --- Transporte ---
+    # --- Maquila ---
     lugar_trilla_id = fields.Many2one(
-        'secadora.lugar', string='Lugar de la trilladora', tracking=True,
-        default=lambda self: self._lugar_por_nombre('FEDEARROZ PLANTA PORE'),
-        help='Destino del seco y origen de las ventas: con él se busca la tarifa de los fletes.')
-    origen_seco_id = fields.Many2one(
-        'secadora.lugar', string='Origen del seco',
-        default=lambda self: self._lugar_por_nombre('SECADORA LA GRAN COLOMBIA'),
-        help='De dónde sale el seco, si el viaje no tiene pesaje.')
-    flete_entradas_nuestro = fields.Boolean(
-        string='Pagamos el flete del seco', default=True,
-        help='Valor inicial de "Pagamos el flete" en los viajes de seco nuevos.')
-    flete_ids = fields.One2many('secadora.flete', 'trilla_lote_id', string='Fletes')
+        'secadora.lugar', string='Maquila', required=True, tracking=True,
+        domain=[('es_trilladora', '=', True)],
+        default=lambda self: self.env['secadora.lugar'].search([('es_trilladora', '=', True)], limit=1),
+        help='Molino que trilló. El seco sale del que el dueño tiene allá y el '
+             'producto queda en su bodega.')
+    consumo_ids = fields.One2many(
+        'secadora.trilla.consumo', 'lote_id', string='Seco consumido (PEPS)', readonly=True)
     flete_count = fields.Integer(compute='_compute_flete_count')
     total_fletes = fields.Monetary(
-        string='Fletes que pagamos', compute='_compute_flete_count',
-        help='Suma de los fletes de Transporte enlazados al lote (sin cancelados).')
+        string='Fletes del seco', compute='_compute_flete_count',
+        help='Parte de los fletes de los envíos que consume esta trilla (PEPS).')
+    kg_seco_sin_envio = fields.Float(
+        string='Seco sin envío registrado', compute='_compute_flete_count', digits=(12, 0),
+        help='Kg trillados que no cubre ningún envío registrado a la maquila: '
+             'faltan pesajes de "Servicio de trilla".')
     notas = fields.Text(string='Notas')
 
-    entrada_ids = fields.One2many('secadora.trilla.entrada', 'lote_id', string='Entradas de seco')
     resultado_ids = fields.One2many('secadora.trilla.resultado', 'lote_id', string='Resultado de trilla')
     asignacion_ids = fields.One2many(
         'secadora.trilla.asignacion', 'lote_id', string='Ventas (PEPS)', readonly=True,
@@ -73,20 +73,10 @@ class TrillaLote(models.Model):
     costo_ids = fields.One2many('secadora.trilla.costo', 'lote_id', string='Costos')
 
     # --- Seco ---
-    kg_enviado = fields.Float(
-        string='Kg enviados', compute='_compute_seco', store=True, digits=(12, 0),
-        help='Suma de los viajes de seco registrados.')
-    kg_seco_trilladora = fields.Float(
-        string='Kg de seco según trilladora', digits=(12, 0), tracking=True,
-        help='Kilos de seco que reporta Fedearroz. Si se deja en cero se usa '
-             'la suma de los viajes.')
     kg_seco = fields.Float(
-        string='Kg de seco', compute='_compute_seco', store=True, digits=(12, 0),
-        help='Base de todos los cálculos: el dato de la trilladora o, si no '
-             'lo hay, la suma de los viajes.')
-    diferencia_envio = fields.Float(
-        string='Diferencia envío vs trilladora', compute='_compute_seco',
-        store=True, digits=(12, 0))
+        string='Kg de seco trillado', digits=(12, 0), tracking=True,
+        help='Kilos de seco que la maquila reporta como trillados en este lote. '
+             'Salen del seco que el dueño tiene en la maquila (PEPS).')
 
     # --- Resultado ---
     kg_resultado = fields.Float(
@@ -145,21 +135,13 @@ class TrillaLote(models.Model):
                 vals['name'] = self.env['ir.sequence'].next_by_code(
                     'secadora.trilla.lote') or 'Nuevo'
         lotes = super().create(vals_list)
+        self.env['secadora.trilla.consumo']._recalcular(lotes._claves_seco())
         for lote in lotes:
             if not lote.resultado_ids:
                 lote._cargar_subproductos()
             if not lote.costo_ids:
                 lote._cargar_costos_estandar()
         return lotes
-
-    @api.depends('entrada_ids.kg', 'kg_seco_trilladora')
-    def _compute_seco(self):
-        for rec in self:
-            rec.kg_enviado = sum(rec.entrada_ids.mapped('kg'))
-            rec.kg_seco = rec.kg_seco_trilladora or rec.kg_enviado
-            rec.diferencia_envio = (
-                rec.kg_enviado - rec.kg_seco_trilladora
-                if rec.kg_seco_trilladora and rec.kg_enviado else 0.0)
 
     @api.depends('kg_seco', 'pct_partido_negociado',
                  'resultado_ids.kg', 'resultado_ids.valor',
@@ -257,24 +239,32 @@ class TrillaLote(models.Model):
                 '<th style="text-align:right">Flete prom. $/kg</th></tr></thead><tbody>{}</tbody></table>'
             ).format(Markup('').join(filas))
 
-    @api.model
-    def _lugar_por_nombre(self, nombre):
-        return self.env['secadora.lugar'].search([('name', '=ilike', nombre)], limit=1)
+    @api.depends('lugar_trilla_id')
+    def _compute_trilladora_id(self):
+        for rec in self:
+            if rec.lugar_trilla_id.trilladora_partner_id:
+                rec.trilladora_id = rec.lugar_trilla_id.trilladora_partner_id
 
+    def _fletes_seco(self):
+        self.ensure_one()
+        return self.sudo().consumo_ids.mapped('pesaje_id.flete_ids').filtered(
+            lambda f: f.state != 'cancelado')
+
+    @api.depends('consumo_ids.flete', 'consumo_ids.kg', 'consumo_ids.pesaje_id')
     def _compute_flete_count(self):
         for rec in self:
-            fletes = rec.sudo().flete_ids.filtered(lambda f: f.state != 'cancelado')
-            rec.flete_count = len(fletes)
-            rec.total_fletes = sum(fletes.mapped('costo_total'))
+            rec.flete_count = len(rec._fletes_seco())
+            rec.total_fletes = sum(rec.consumo_ids.mapped('flete'))
+            rec.kg_seco_sin_envio = sum(rec.consumo_ids.filtered(lambda c: not c.pesaje_id).mapped('kg'))
 
     def action_ver_fletes(self):
         self.ensure_one()
         return {
             'type': 'ir.actions.act_window',
-            'name': 'Fletes',
+            'name': 'Fletes del seco',
             'res_model': 'secadora.flete',
             'view_mode': 'list,form',
-            'domain': [('trilla_lote_id', '=', self.id)],
+            'domain': [('id', 'in', self._fletes_seco().ids)],
         }
 
     @api.depends('asignacion_ids.venta_id.factura_id')
@@ -300,7 +290,8 @@ class TrillaLote(models.Model):
             # movimiento por línea de resultado.
             for r in rec.resultado_ids:
                 r.stock_move_id = Move._trilla_sincronizar(
-                    r.stock_move_id, rec.company_id, r.subproducto_id.producto_venta_id.product_id,
+                    r.stock_move_id, rec.company_id, rec.lugar_trilla_id,
+                    r.subproducto_id.producto_venta_id.product_id,
                     r.kg, True, rec.fecha, '%s %s' % (rec.name, r.subproducto_id.name), lote=rec)
 
     def _anular_inventario(self):
@@ -314,18 +305,33 @@ class TrillaLote(models.Model):
         self.env['secadora.trilla.resultado'].flush_model()
         self.env['secadora.trilla.asignacion']._recalcular(companies)
 
+    def _claves_seco(self):
+        return {(l.company_id.id, l.lugar_trilla_id.id) for l in self}
+
     def write(self, vals):
-        antes = self.mapped('company_id') if {'company_id', 'fecha', 'state'} & set(vals) else None
+        cambia_peps = {'company_id', 'fecha', 'state', 'lugar_trilla_id'} & set(vals)
+        cambia_seco = {'company_id', 'fecha', 'kg_seco', 'lugar_trilla_id'} & set(vals)
+        antes = self.mapped('company_id') if cambia_peps else None
+        claves = self._claves_seco() if cambia_seco else None
+        if 'lugar_trilla_id' in vals or 'company_id' in vals:
+            # El producto ya entrado queda en otra bodega: se rehace al liquidar.
+            self.filtered(lambda l: l._inventario_activo())._anular_inventario()
         res = super().write(vals)
+        if 'lugar_trilla_id' in vals or 'company_id' in vals:
+            self._sincronizar_inventario()
+        if claves is not None:
+            self.env['secadora.trilla.consumo']._recalcular(claves | self._claves_seco())
         if antes is not None:
             self._recalcular_peps(antes)
         return res
 
     def unlink(self):
         companies = self.mapped('company_id')
+        claves = self._claves_seco()
         self._anular_inventario()
         res = super().unlink()
         self.env['secadora.trilla.asignacion']._recalcular(companies)
+        self.env['secadora.trilla.consumo']._recalcular(claves)
         return res
 
     # --- Acciones ------------------------------------------------------

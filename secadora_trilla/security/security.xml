@@ -34,6 +34,18 @@
             <field name="domain_force">[('company_id', 'in', company_ids)]</field>
         </record>
 
+        <record id="trilla_consumo_company_rule" model="ir.rule">
+            <field name="name">Consumo de seco: multiempresa</field>
+            <field name="model_id" ref="model_secadora_trilla_consumo"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <record id="trilla_saldo_seco_company_rule" model="ir.rule">
+            <field name="name">Seco en maquila: multiempresa</field>
+            <field name="model_id" ref="model_secadora_trilla_saldo_seco"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+
         <record id="trilla_saldo_company_rule" model="ir.rule">
             <field name="name">Saldo de trilla: multiempresa</field>
             <field name="model_id" ref="model_secadora_trilla_saldo"/>

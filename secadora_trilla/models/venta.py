@@ -30,10 +30,10 @@ class TrillaVenta(models.Model):
     tiquete = fields.Char(string='Tiquete')
     placa = fields.Char(string='Placa', compute='_compute_placa', store=True, readonly=False)
     origen_id = fields.Many2one(
-        'secadora.lugar', string='Origen',
-        default=lambda self: self.env['secadora.lugar'].search(
-            [('name', '=ilike', 'FEDEARROZ PLANTA PORE')], limit=1),
-        help='De dónde sale el producto (la bodega de la trilladora).')
+        'secadora.lugar', string='Maquila', required=True,
+        domain=[('es_trilladora', '=', True)],
+        default=lambda self: self.env['secadora.lugar'].search([('es_trilladora', '=', True)], limit=1),
+        help='Maquila de cuya bodega sale el producto.')
     destino_id = fields.Many2one(
         'secadora.lugar', string='Destino',
         help='A dónde va el producto. Con el origen define la tarifa del flete.')
@@ -76,10 +76,11 @@ class TrillaVenta(models.Model):
              '"Pendiente" = aún no hay trilla liquidada que la cubra.')
     observaciones = fields.Char(string='Observaciones')
 
-    _CAMPOS_INVENTARIO = {'producto_id', 'kg', 'bultos', 'fecha', 'tiquete', 'cliente_id', 'company_id'}
+    _CAMPOS_INVENTARIO = {'producto_id', 'kg', 'bultos', 'fecha', 'tiquete', 'cliente_id',
+                          'company_id', 'origen_id'}
     _CAMPOS_FLETE = {'pagamos_flete', 'vehiculo_id', 'origen_id', 'destino_id', 'kg', 'bultos',
                      'fecha', 'flete_kg', 'producto_id', 'company_id'}
-    _CAMPOS_PEPS = {'company_id', 'producto_id', 'fecha', 'kg', 'bultos', 'diferencia_kg',
+    _CAMPOS_PEPS = {'company_id', 'origen_id', 'producto_id', 'fecha', 'kg', 'bultos', 'diferencia_kg',
                     'precio_kg', 'precio_bulto', 'cargue_kg', 'flete_kg', 'pagamos_flete'}
     _CAMPOS_FACTURA = {'producto_id', 'kg', 'diferencia_kg', 'precio_kg', 'precio_bulto',
                        'bultos', 'company_id'}
@@ -164,7 +165,7 @@ class TrillaVenta(models.Model):
         Move = self.env['stock.move']
         for rec in self:
             rec.stock_move_id = Move._trilla_sincronizar(
-                rec.stock_move_id, rec.company_id, rec.producto_id.product_id,
+                rec.stock_move_id, rec.company_id, rec.origen_id, rec.producto_id.product_id,
                 rec.kg, False, rec.fecha, rec._referencia())
 
     def _flete_empresa(self):

@@ -12,21 +12,25 @@ class StockLocation(models.Model):
 
     es_trilla = fields.Boolean(
         string='Ubicación de trilla',
-        help='Donde queda el producto trillado mientras se vende (bodega de la trilladora).')
+        help='Donde queda el producto trillado mientras se vende (bodega de la maquila).')
+    trilla_lugar_id = fields.Many2one(
+        'secadora.lugar', string='Maquila de trilla', index='btree_not_null')
 
     @api.model
-    def _trilla_ubicacion(self, company):
-        """Ubicación interna de trilla de la empresa; se crea si no existe."""
+    def _trilla_ubicacion(self, company, lugar):
+        """Ubicación interna del dueño en la maquila; se crea si no existe."""
         Location = self.sudo()
-        ubicacion = Location.search([('es_trilla', '=', True), ('company_id', '=', company.id)], limit=1)
+        ubicacion = Location.search([('es_trilla', '=', True), ('company_id', '=', company.id),
+                                     ('trilla_lugar_id', '=', lugar.id)], limit=1)
         if not ubicacion:
             almacen = self.env['stock.warehouse'].sudo().search([('company_id', '=', company.id)], limit=1)
             ubicacion = Location.create({
-                'name': 'Trilla Fedearroz',
+                'name': 'Trilla %s' % lugar.name,
                 'usage': 'internal',
                 'company_id': company.id,
                 'location_id': almacen.view_location_id.id if almacen else False,
                 'es_trilla': True,
+                'trilla_lugar_id': lugar.id,
             })
         return ubicacion
 
@@ -53,7 +57,7 @@ class StockMove(models.Model):
         copy=False, index='btree_not_null')
 
     @api.model
-    def _trilla_sincronizar(self, move, company, producto, cantidad, entrada, fecha, referencia, lote=None):
+    def _trilla_sincronizar(self, move, company, lugar, producto, cantidad, entrada, fecha, referencia, lote=None):
         """Deja hecho un movimiento de `cantidad` (kg) y lo devuelve.
 
         Entrada: producción → ubicación de trilla. Salida: trilla → clientes.
@@ -62,13 +66,14 @@ class StockMove(models.Model):
         """
         move = move.sudo()
         cantidad = max(cantidad or 0.0, 0.0)
-        if move and (not cantidad or move.product_id != producto or move.company_id != company):
+        if move and (not cantidad or move.product_id != producto or move.company_id != company
+                     or (move.location_dest_id if entrada else move.location_id).trilla_lugar_id != lugar):
             move._trilla_anular()
             move = move.browse()
-        if not cantidad or not producto:
+        if not cantidad or not producto or not lugar:
             return move
         Location = self.env['stock.location']
-        trilla = Location._trilla_ubicacion(company)
+        trilla = Location._trilla_ubicacion(company, lugar)
         otra = Location._trilla_produccion(company) if entrada else Location._trilla_clientes(company)
         if not otra:
             raise UserError('No se encontró la ubicación de %s para la empresa %s.' % (

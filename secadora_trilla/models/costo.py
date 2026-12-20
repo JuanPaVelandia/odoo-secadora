@@ -45,8 +45,7 @@ class TrillaCosto(models.Model):
                  'subproducto_ids.producto_venta_id.peso_empaque',
                  'lote_id.asignacion_ids.kg', 'lote_id.asignacion_ids.flete',
                  'lote_id.asignacion_ids.cargue', 'lote_id.asignacion_ids.producto_id',
-                 'lote_id.entrada_ids.pagamos_flete', 'lote_id.entrada_ids.flete_id.costo_total',
-                 'lote_id.entrada_ids.flete_id.state')
+                 'lote_id.consumo_ids.flete')
     def _compute_valor(self):
         for rec in self:
             lote = rec.lote_id
@@ -66,10 +65,9 @@ class TrillaCosto(models.Model):
                 cantidad = 1.0
 
             if rec.tarifa_origen == 'fletes_entradas':
-                # Suma de los fletes del seco, repartida sobre la base: así el
-                # valor da exactamente lo que se paga en Transporte.
-                fletes = sum(e.flete_costo for e in lote.entrada_ids
-                             if e.pagamos_flete and e.flete_id.state != 'cancelado')
+                # Fletes de los envíos de seco que consume el lote (PEPS),
+                # repartidos sobre la base: el valor da lo que se pagó.
+                fletes = sum(lote.consumo_ids.mapped('flete'))
                 tarifa = fletes / cantidad if cantidad else 0.0
             elif rec.tarifa_origen in ('flete_ventas', 'cargue_ventas') and lote:
                 productos = rec.subproducto_ids.mapped('producto_venta_id')
