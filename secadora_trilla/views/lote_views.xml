@@ -13,10 +13,6 @@
                         <button name="action_cerrar" string="Cerrar" type="object"
                                 class="oe_highlight" invisible="state != 'liquidado'"
                                 confirm="Al cerrar el lote ya no se podrá editar. ¿Continuar?"/>
-                        <!-- Se despacha y factura antes de conocer el rendimiento final:
-                             facturar no espera a liquidar. -->
-                        <button name="action_facturar" string="Facturar ventas" type="object"
-                                invisible="state == 'cerrado' or not ventas_por_facturar"/>
                         <button name="action_reabrir" string="Reabrir" type="object"
                                 invisible="state == 'en_trilla'"
                                 confirm="El inventario del lote se deja en cero hasta volver a liquidar. ¿Continuar?"
@@ -51,7 +47,6 @@
                                 <field name="origen_seco_id" readonly="state == 'cerrado'"/>
                                 <field name="company_id" readonly="state != 'en_trilla'"
                                        options="{'no_create': True}"/>
-                                <field name="ventas_por_facturar" invisible="1"/>
                             </group>
                             <group>
                                 <field name="kg_enviado"/>
@@ -59,7 +54,6 @@
                                 <field name="kg_seco"/>
                                 <field name="diferencia_envio" invisible="not diferencia_envio"/>
                                 <field name="flete_entradas_nuestro" readonly="state == 'cerrado'"/>
-                                <field name="flete_ventas_nuestro" readonly="state == 'cerrado'"/>
                                 <field name="total_fletes" invisible="not flete_count"/>
                                 <field name="currency_id" invisible="1"/>
                             </group>
@@ -124,34 +118,33 @@
                                     </list>
                                 </field>
                             </page>
-                            <page string="Ventas" name="ventas">
-                                <field name="venta_ids" readonly="state == 'cerrado'"
-                                       context="{'default_pagamos_flete': flete_ventas_nuestro}">
-                                    <list editable="bottom">
+                            <page string="Ventas (PEPS)" name="ventas">
+                                <p class="text-muted">
+                                    Las ventas se registran en Trilla › Ventas y salen del inventario
+                                    del dueño. Aquí se ve la parte de cada venta que corresponde a esta
+                                    trilla según PEPS (primero lo más antiguo); de ahí sale el precio
+                                    de cada subproducto.
+                                </p>
+                                <group>
+                                    <group>
+                                        <field name="kg_vendidos"/>
+                                        <field name="kg_por_vender"/>
+                                    </group>
+                                    <group>
+                                        <field name="total_ventas"/>
+                                    </group>
+                                </group>
+                                <field name="asignacion_ids">
+                                    <list>
                                         <field name="fecha"/>
+                                        <field name="venta_id"/>
                                         <field name="producto_id"/>
-                                        <field name="tiquete" optional="show"/>
-                                        <field name="bultos" sum="Total"/>
+                                        <field name="cliente_id"/>
                                         <field name="kg" sum="Total"/>
-                                        <field name="diferencia_kg" optional="show" sum="Total"/>
-                                        <field name="precio_bulto" optional="show"/>
                                         <field name="precio_kg"/>
                                         <field name="valor" sum="Total"/>
-                                        <field name="cargue_kg" optional="show"/>
-                                        <field name="cargue" optional="show" sum="Total"/>
-                                        <field name="cliente_id"/>
-                                        <field name="vehiculo_id" optional="show"/>
-                                        <field name="placa" optional="hide"/>
-                                        <field name="destino_id" optional="show"/>
-                                        <field name="pagamos_flete" widget="boolean_toggle"/>
-                                        <field name="flete_kg" optional="show"/>
                                         <field name="flete" optional="show" sum="Total"/>
-                                        <field name="flete_id" optional="hide"/>
-                                        <field name="flete_estado" optional="hide" widget="badge"/>
-                                        <field name="factura_id" optional="show"/>
-                                        <field name="factura_estado" optional="show" widget="badge"/>
-                                        <field name="observaciones" optional="show"/>
-                                        <field name="company_id" column_invisible="1"/>
+                                        <field name="cargue" optional="hide" sum="Total"/>
                                         <field name="currency_id" column_invisible="1"/>
                                     </list>
                                 </field>

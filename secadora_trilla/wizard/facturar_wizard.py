@@ -42,14 +42,13 @@ class TrillaFacturarWizard(models.TransientModel):
         if not ventas:
             raise UserError('No hay ventas por facturar.')
         if len(ventas.mapped('company_id')) > 1:
-            raise UserError('Las ventas son de dueños distintos: facture cada lote por separado.')
+            raise UserError('Las ventas son de dueños distintos: facture cada dueño por separado.')
         ya = ventas.filtered('factura_id')
         if ya:
-            raise UserError('La venta del %s (%s) ya tiene factura.' % (ya[0].fecha, ya[0].producto_id.name))
+            raise UserError('La venta %s ya tiene factura.' % ya[0].name)
         sin_cliente = ventas.filtered(lambda v: not v.cliente_id)
         if sin_cliente:
-            raise UserError('La venta del %s (%s) no tiene cliente.' % (
-                sin_cliente[0].fecha, sin_cliente[0].producto_id.name))
+            raise UserError('La venta %s no tiene cliente.' % sin_cliente[0].name)
         sin_producto = ventas.mapped('producto_id').filtered(lambda p: not p.product_id)
         if sin_producto:
             raise UserError(
@@ -57,11 +56,10 @@ class TrillaFacturarWizard(models.TransientModel):
                 'Trilla › Configuración › Productos de venta.' % sin_producto[0].name)
         sin_precio = ventas.filtered(lambda v: not v.precio_kg)
         if sin_precio:
-            raise UserError('La venta del %s (%s) no tiene precio.' % (
-                sin_precio[0].fecha, sin_precio[0].producto_id.name))
+            raise UserError('La venta %s no tiene precio.' % sin_precio[0].name)
 
     def _linea(self, venta):
-        nombre = '%s - %s' % (venta.producto_id.name, venta.lote_id.name)
+        nombre = '%s - %s' % (venta.producto_id.name, venta.name)
         detalles = [d for d in (venta.placa and 'placa %s' % venta.placa,
                                 venta.tiquete and 'tiquete %s' % venta.tiquete) if d]
         if detalles:
@@ -72,7 +70,7 @@ class TrillaFacturarWizard(models.TransientModel):
             'quantity': venta.kg + venta.diferencia_kg,
             'price_unit': venta.precio_kg,
         }
-        cosecha = venta.lote_id.cosecha_id
+        cosecha = venta.cosecha_id
         if cosecha:
             vals['analytic_distribution'] = {str(cosecha.id): 100}
         return vals
@@ -91,13 +89,10 @@ class TrillaFacturarWizard(models.TransientModel):
                 'journal_id': self.journal_id.id,
                 'partner_id': cliente.id,
                 'invoice_date': self.fecha_factura or ventas[-1].fecha,
-                'invoice_origin': ', '.join(sorted(set(ventas.mapped('lote_id.name')))),
+                'invoice_origin': ', '.join(ventas.mapped('name')),
                 'invoice_line_ids': [(0, 0, self._linea(v)) for v in ventas],
             })
             ventas.write({'factura_id': factura.id})
-            for lote in ventas.mapped('lote_id'):
-                lote.message_post(body='Factura en borrador %s para %s (%s ventas).' % (
-                    factura.display_name, cliente.name, len(ventas.filtered(lambda v: v.lote_id == lote))))
             facturas |= factura
         accion = {
             'type': 'ir.actions.act_window',

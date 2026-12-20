@@ -8,3 +8,5 @@ from . import entrada
 from . import resultado
 from . import venta
 from . import costo
+from . import asignacion
+from . import saldo

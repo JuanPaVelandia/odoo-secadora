@@ -58,9 +58,6 @@ class TrillaLote(models.Model):
     flete_entradas_nuestro = fields.Boolean(
         string='Pagamos el flete del seco', default=True,
         help='Valor inicial de "Pagamos el flete" en los viajes de seco nuevos.')
-    flete_ventas_nuestro = fields.Boolean(
-        string='Pagamos el flete de las ventas', default=False,
-        help='Valor inicial de "Pagamos el flete" en las ventas nuevas.')
     flete_ids = fields.One2many('secadora.flete', 'trilla_lote_id', string='Fletes')
     flete_count = fields.Integer(compute='_compute_flete_count')
     total_fletes = fields.Monetary(
@@ -70,7 +67,9 @@ class TrillaLote(models.Model):
 
     entrada_ids = fields.One2many('secadora.trilla.entrada', 'lote_id', string='Entradas de seco')
     resultado_ids = fields.One2many('secadora.trilla.resultado', 'lote_id', string='Resultado de trilla')
-    venta_ids = fields.One2many('secadora.trilla.venta', 'lote_id', string='Ventas')
+    asignacion_ids = fields.One2many(
+        'secadora.trilla.asignacion', 'lote_id', string='Ventas (PEPS)', readonly=True,
+        help='Parte de cada venta que sale de esta trilla, repartida por PEPS.')
     costo_ids = fields.One2many('secadora.trilla.costo', 'lote_id', string='Costos')
 
     # --- Seco ---
@@ -122,16 +121,18 @@ class TrillaLote(models.Model):
         string='Cristal clasificado total', compute='_compute_totales',
         store=True, digits=(12, 0), help='%Partido (seco) × kg de seco.')
 
-    # --- Ventas ---
-    total_ventas = fields.Monetary(string='Total ventas', compute='_compute_ventas', store=True)
+    # --- Ventas (PEPS) ---
+    total_ventas = fields.Monetary(
+        string='Ventas asignadas', compute='_compute_ventas', store=True)
     kg_vendidos = fields.Float(
         string='Kg vendidos', compute='_compute_ventas', store=True, digits=(12, 0))
+    kg_por_vender = fields.Float(
+        string='Kg por vender', compute='_compute_ventas', store=True, digits=(12, 0),
+        help='Producción del lote que todavía no ha consumido ninguna venta.')
     stock_move_ids = fields.One2many('stock.move', 'trilla_lote_id', string='Movimientos de inventario')
     factura_ids = fields.Many2many(
         'account.move', string='Facturas', compute='_compute_facturas')
     factura_count = fields.Integer(compute='_compute_facturas')
-    ventas_por_facturar = fields.Integer(
-        string='Ventas por facturar', compute='_compute_facturas')
     saldo_html = fields.Html(
         string='Saldos por producto', compute='_compute_saldo_html', sanitize=False)
 
@@ -194,32 +195,36 @@ class TrillaLote(models.Model):
         lineas = self.resultado_ids.filtered(lambda r: r.subproducto_id == excelso)
         return sum(lineas.mapped('kg'))
 
-    @api.depends('venta_ids.valor', 'venta_ids.kg')
+    @api.depends('asignacion_ids.valor', 'asignacion_ids.kg', 'resultado_ids.kg', 'state')
     def _compute_ventas(self):
         for rec in self:
-            rec.total_ventas = sum(rec.venta_ids.mapped('valor'))
-            rec.kg_vendidos = sum(rec.venta_ids.mapped('kg'))
+            rec.total_ventas = sum(rec.asignacion_ids.mapped('valor'))
+            rec.kg_vendidos = sum(rec.asignacion_ids.mapped('kg'))
+            producido = sum(rec.resultado_ids.filtered(
+                lambda r: r.subproducto_id.producto_venta_id.product_id).mapped('kg')) \
+                if rec._inventario_activo() else 0.0
+            rec.kg_por_vender = max(producido - rec.kg_vendidos, 0.0)
 
-    # --- Promedios de venta por producto -------------------------------
+    # --- Promedios de venta por producto (de lo asignado por PEPS) -----
 
     def _ventas_de(self, productos):
         self.ensure_one()
-        return self.venta_ids.filtered(lambda v: v.producto_id in productos)
+        return self.asignacion_ids.filtered(lambda a: a.producto_id in productos)
 
     def _promedio_ventas(self, productos, campo):
-        """Promedio ponderado por kg de un campo de las ventas ($/kg)."""
+        """Promedio ponderado por kg de un campo de las ventas asignadas ($/kg)."""
         ventas = self._ventas_de(productos)
         kg = sum(ventas.mapped('kg'))
         if not kg:
             return None
         return sum(ventas.mapped(campo)) / kg
 
-    @api.depends('resultado_ids.kg', 'venta_ids.kg', 'venta_ids.valor',
-                 'venta_ids.flete', 'venta_ids.cargue', 'venta_ids.producto_id')
+    @api.depends('resultado_ids.kg', 'asignacion_ids.kg', 'asignacion_ids.valor',
+                 'asignacion_ids.flete', 'asignacion_ids.producto_id')
     def _compute_saldo_html(self):
         for rec in self:
             productos = rec.resultado_ids.mapped('subproducto_id.producto_venta_id') \
-                | rec.venta_ids.mapped('producto_id')
+                | rec.asignacion_ids.mapped('producto_id')
             productos = productos.sorted(lambda p: (p.sequence, p.id))
             filas = []
             for prod in productos:
@@ -247,8 +252,8 @@ class TrillaLote(models.Model):
             rec.saldo_html = Markup(
                 '<table class="table table-sm o_trilla_saldos"><thead><tr>'
                 '<th>Producto</th><th style="text-align:right">Producido (kg)</th>'
-                '<th style="text-align:right">Vendido (kg)</th><th style="text-align:right">Saldo (kg)</th>'
-                '<th style="text-align:right">Saldo (bultos)</th><th style="text-align:right">Precio prom. $/kg</th>'
+                '<th style="text-align:right">Vendido PEPS (kg)</th><th style="text-align:right">Por vender (kg)</th>'
+                '<th style="text-align:right">Por vender (bultos)</th><th style="text-align:right">Precio prom. $/kg</th>'
                 '<th style="text-align:right">Flete prom. $/kg</th></tr></thead><tbody>{}</tbody></table>'
             ).format(Markup('').join(filas))
 
@@ -272,13 +277,11 @@ class TrillaLote(models.Model):
             'domain': [('trilla_lote_id', '=', self.id)],
         }
 
-    @api.depends('venta_ids.factura_id', 'venta_ids.kg')
+    @api.depends('asignacion_ids.venta_id.factura_id')
     def _compute_facturas(self):
         for rec in self:
-            rec.factura_ids = rec.venta_ids.mapped('factura_id')
+            rec.factura_ids = rec.asignacion_ids.mapped('venta_id.factura_id')
             rec.factura_count = len(rec.factura_ids)
-            rec.ventas_por_facturar = len(rec.venta_ids.filtered(
-                lambda v: not v.factura_id and v.kg))
 
     # --- Inventario ----------------------------------------------------
 
@@ -287,7 +290,8 @@ class TrillaLote(models.Model):
         return self.state in ('liquidado', 'cerrado')
 
     def _sincronizar_inventario(self):
-        """Entradas por subproducto trillado y salidas por cada venta."""
+        """Entrada al inventario del dueño de cada subproducto trillado.
+        Las ventas salen de ese inventario por su cuenta."""
         Move = self.env['stock.move']
         for rec in self:
             if not rec._inventario_activo():
@@ -296,16 +300,33 @@ class TrillaLote(models.Model):
             # movimiento por línea de resultado.
             for r in rec.resultado_ids:
                 r.stock_move_id = Move._trilla_sincronizar(
-                    r.stock_move_id, rec, r.subproducto_id.producto_venta_id.product_id,
-                    r.kg, True, rec.fecha, '%s %s' % (rec.name, r.subproducto_id.name))
-            for v in rec.venta_ids:
-                v._sincronizar_inventario()
+                    r.stock_move_id, rec.company_id, r.subproducto_id.producto_venta_id.product_id,
+                    r.kg, True, rec.fecha, '%s %s' % (rec.name, r.subproducto_id.name), lote=rec)
 
     def _anular_inventario(self):
         for rec in self:
             rec.stock_move_ids._trilla_anular()
             rec.resultado_ids.write({'stock_move_id': False})
-            rec.venta_ids.write({'stock_move_id': False})
+
+    def _recalcular_peps(self, companies=None):
+        companies = (companies or self.env['res.company']) | self.mapped('company_id')
+        self.flush_model()
+        self.env['secadora.trilla.resultado'].flush_model()
+        self.env['secadora.trilla.asignacion']._recalcular(companies)
+
+    def write(self, vals):
+        antes = self.mapped('company_id') if {'company_id', 'fecha', 'state'} & set(vals) else None
+        res = super().write(vals)
+        if antes is not None:
+            self._recalcular_peps(antes)
+        return res
+
+    def unlink(self):
+        companies = self.mapped('company_id')
+        self._anular_inventario()
+        res = super().unlink()
+        self.env['secadora.trilla.asignacion']._recalcular(companies)
+        return res
 
     # --- Acciones ------------------------------------------------------
 
@@ -360,18 +381,6 @@ class TrillaLote(models.Model):
         rehace al liquidar de nuevo."""
         self._anular_inventario()
         self.write({'state': 'en_trilla'})
-
-    def action_facturar(self):
-        self.ensure_one()
-        return {
-            'type': 'ir.actions.act_window',
-            'name': 'Facturar ventas de trilla',
-            'res_model': 'secadora.trilla.facturar.wizard',
-            'view_mode': 'form',
-            'target': 'new',
-            'context': {'default_venta_ids': self.venta_ids.filtered(
-                lambda v: not v.factura_id and v.kg).ids},
-        }
 
     def action_ver_facturas(self):
         self.ensure_one()

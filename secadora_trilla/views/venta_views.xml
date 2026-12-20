@@ -6,24 +6,32 @@
             <field name="name">secadora.trilla.venta.list</field>
             <field name="model">secadora.trilla.venta</field>
             <field name="arch" type="xml">
-                <list string="Ventas de trilla" editable="bottom">
-                    <field name="lote_id"/>
+                <list string="Ventas de trilla" editable="top">
+                    <field name="name" readonly="1"/>
+                    <field name="company_id" string="Dueño" options="{'no_create': True}"/>
                     <field name="fecha"/>
                     <field name="producto_id"/>
-                    <field name="tiquete" optional="hide"/>
+                    <field name="cliente_id"/>
+                    <field name="tiquete" optional="show"/>
                     <field name="bultos" sum="Total"/>
                     <field name="kg" sum="Total"/>
                     <field name="diferencia_kg" optional="hide" sum="Total"/>
-                    <field name="precio_bulto" optional="hide"/>
+                    <field name="precio_bulto" optional="show"/>
                     <field name="precio_kg"/>
                     <field name="valor" sum="Total"/>
-                    <field name="cargue" optional="show" sum="Total"/>
-                    <field name="pagamos_flete" optional="show"/>
+                    <field name="cargue_kg" optional="hide"/>
+                    <field name="cargue" optional="hide" sum="Total"/>
+                    <field name="vehiculo_id" optional="show"/>
+                    <field name="placa" optional="hide"/>
+                    <field name="origen_id" optional="hide"/>
+                    <field name="destino_id" optional="show"/>
+                    <field name="pagamos_flete" widget="boolean_toggle"/>
+                    <field name="flete_kg" optional="show"/>
                     <field name="flete" optional="show" sum="Total"/>
                     <field name="flete_id" optional="hide"/>
-                    <field name="cliente_id"/>
-                    <field name="dueno_id" optional="show"/>
-                    <field name="placa" optional="show"/>
+                    <field name="flete_estado" optional="hide" widget="badge"/>
+                    <field name="cosecha_id" optional="hide"/>
+                    <field name="lotes_txt" optional="show"/>
                     <field name="factura_id" optional="show"/>
                     <field name="factura_estado" optional="show" widget="badge"/>
                     <field name="observaciones" optional="hide"/>
@@ -37,14 +45,14 @@
             <field name="model">secadora.trilla.venta</field>
             <field name="arch" type="xml">
                 <search>
-                    <field name="lote_id"/>
+                    <field name="name"/>
                     <field name="producto_id"/>
                     <field name="cliente_id"/>
+                    <field name="company_id" string="Dueño"/>
                     <field name="factura_id"/>
-                    <filter name="sin_factura" string="Sin factura"
-                            domain="[('factura_id', '=', False)]"/>
+                    <filter name="sin_factura" string="Sin factura" domain="[('factura_id', '=', False)]"/>
                     <group>
-                        <filter name="g_lote" string="Lote" context="{'group_by': 'lote_id'}"/>
+                        <filter name="g_dueno" string="Dueño" context="{'group_by': 'company_id'}"/>
                         <filter name="g_producto" string="Producto" context="{'group_by': 'producto_id'}"/>
                         <filter name="g_cliente" string="Cliente" context="{'group_by': 'cliente_id'}"/>
                         <filter name="g_mes" string="Mes" context="{'group_by': 'fecha:month'}"/>
@@ -57,6 +65,50 @@
             <field name="name">Ventas de trilla</field>
             <field name="res_model">secadora.trilla.venta</field>
             <field name="view_mode">list</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">Registre lo que sale de la bodega de la trilladora</p>
+                <p>Cada venta descuenta del inventario del dueño. Se puede despachar antes de
+                   liquidar la trilla: queda "Pendiente" hasta que una trilla la cubra.
+                   Para facturar, seleccione las ventas y use Acción › Facturar.</p>
+            </field>
+        </record>
+
+        <record id="view_trilla_saldo_list" model="ir.ui.view">
+            <field name="name">secadora.trilla.saldo.list</field>
+            <field name="model">secadora.trilla.saldo</field>
+            <field name="arch" type="xml">
+                <list string="Saldos de trilla">
+                    <field name="company_id"/>
+                    <field name="producto_id"/>
+                    <field name="kg_producido" sum="Total"/>
+                    <field name="kg_vendido" sum="Total"/>
+                    <field name="kg_saldo" sum="Total" decoration-danger="kg_saldo &lt; 0"/>
+                    <field name="bultos_saldo"/>
+                    <field name="kg_pendiente" sum="Total" optional="show"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="view_trilla_saldo_search" model="ir.ui.view">
+            <field name="name">secadora.trilla.saldo.search</field>
+            <field name="model">secadora.trilla.saldo</field>
+            <field name="arch" type="xml">
+                <search>
+                    <field name="company_id"/>
+                    <field name="producto_id"/>
+                    <filter name="con_saldo" string="Con saldo" domain="[('kg_saldo', '!=', 0)]"/>
+                    <group>
+                        <filter name="g_dueno" string="Dueño" context="{'group_by': 'company_id'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+        <record id="action_trilla_saldo" model="ir.actions.act_window">
+            <field name="name">Saldos de trilla</field>
+            <field name="res_model">secadora.trilla.saldo</field>
+            <field name="view_mode">list</field>
+            <field name="context">{'search_default_g_dueno': 1}</field>
         </record>
 
     </data>

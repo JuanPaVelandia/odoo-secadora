@@ -8,5 +8,12 @@
             <field name="padding">4</field>
             <field name="company_id" eval="False"/>
         </record>
+        <record id="seq_secadora_trilla_venta" model="ir.sequence">
+            <field name="name">Secadora Venta de Trilla</field>
+            <field name="code">secadora.trilla.venta</field>
+            <field name="prefix">VTR-</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
     </data>
 </odoo>

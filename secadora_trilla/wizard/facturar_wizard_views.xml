@@ -18,7 +18,7 @@
                     </group>
                     <field name="venta_ids">
                         <list>
-                            <field name="lote_id"/>
+                            <field name="name"/>
                             <field name="fecha"/>
                             <field name="producto_id"/>
                             <field name="cliente_id"/>

@@ -43,8 +43,8 @@ class TrillaCosto(models.Model):
                  'lote_id.resultado_ids.kg', 'lote_id.resultado_ids.valor',
                  'lote_id.resultado_ids.subproducto_id',
                  'subproducto_ids.producto_venta_id.peso_empaque',
-                 'lote_id.venta_ids.kg', 'lote_id.venta_ids.flete',
-                 'lote_id.venta_ids.cargue', 'lote_id.venta_ids.producto_id',
+                 'lote_id.asignacion_ids.kg', 'lote_id.asignacion_ids.flete',
+                 'lote_id.asignacion_ids.cargue', 'lote_id.asignacion_ids.producto_id',
                  'lote_id.entrada_ids.pagamos_flete', 'lote_id.entrada_ids.flete_id.costo_total',
                  'lote_id.entrada_ids.flete_id.state')
     def _compute_valor(self):

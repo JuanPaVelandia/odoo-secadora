@@ -20,6 +20,12 @@
                   action="action_trilla_venta"
                   sequence="20"/>
 
+        <menuitem id="menu_trilla_saldos"
+                  name="Saldos"
+                  parent="menu_trilla"
+                  action="action_trilla_saldo"
+                  sequence="30"/>
+
         <menuitem id="menu_trilla_config"
                   name="Configuración"
                   parent="menu_trilla"

@@ -53,7 +53,7 @@ class StockMove(models.Model):
         copy=False, index='btree_not_null')
 
     @api.model
-    def _trilla_sincronizar(self, move, lote, producto, cantidad, entrada, fecha, referencia):
+    def _trilla_sincronizar(self, move, company, producto, cantidad, entrada, fecha, referencia, lote=None):
         """Deja hecho un movimiento de `cantidad` (kg) y lo devuelve.
 
         Entrada: producción → ubicación de trilla. Salida: trilla → clientes.
@@ -62,12 +62,11 @@ class StockMove(models.Model):
         """
         move = move.sudo()
         cantidad = max(cantidad or 0.0, 0.0)
-        if move and (not cantidad or move.product_id != producto):
+        if move and (not cantidad or move.product_id != producto or move.company_id != company):
             move._trilla_anular()
             move = move.browse()
         if not cantidad or not producto:
             return move
-        company = lote.company_id
         Location = self.env['stock.location']
         trilla = Location._trilla_ubicacion(company)
         otra = Location._trilla_produccion(company) if entrada else Location._trilla_clientes(company)
@@ -83,7 +82,7 @@ class StockMove(models.Model):
                 'location_dest_id': (trilla if entrada else otra).id,
                 'company_id': company.id,
                 'origin': referencia,
-                'trilla_lote_id': lote.id,
+                'trilla_lote_id': lote.id if lote else False,
             })
             move._action_confirm()
             # En v19 un movimiento solo se valida si está "recogido".

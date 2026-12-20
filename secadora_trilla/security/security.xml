@@ -28,5 +28,17 @@
             <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
         </record>
 
+        <record id="trilla_venta_company_rule" model="ir.rule">
+            <field name="name">Venta de trilla: multiempresa</field>
+            <field name="model_id" ref="model_secadora_trilla_venta"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <record id="trilla_saldo_company_rule" model="ir.rule">
+            <field name="name">Saldo de trilla: multiempresa</field>
+            <field name="model_id" ref="model_secadora_trilla_saldo"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+
     </data>
 </odoo>

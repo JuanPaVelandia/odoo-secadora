@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Trilla en Fedearroz - Secadora La Gran Colombia',
-    'version': '19.0.1.1.0',
+    'version': '19.0.2.0.0',
     'category': 'Operations',
     'summary': 'Seco enviado a trillar, subproductos devueltos, ventas, costos y rendimientos',
     'description': """
@@ -11,7 +11,8 @@
         Reemplaza las hojas "6.x Trilla Fedearroz":
         - Viajes de seco enviados a trillar (ligables a pesajes de salida)
         - Subproductos que devuelve la trilladora (excelso, partido, cristal...)
-        - Ventas de cada producto con precio, cargue y flete
+        - Inventario único por dueño: las trillas lo llenan y las ventas salen de él
+        - Reparto PEPS de cada venta a las trillas para valorarlas
         - Costos de la trilla (trilla, transporte, empaques, ICA, fomento...)
         - Fletes en Transporte para los viajes que paga el dueño
         - Facturas de venta en la empresa dueña e inventario en kg

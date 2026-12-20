@@ -46,12 +46,17 @@ class TrillaResultado(models.Model):
     def write(self, vals):
         res = super().write(vals)
         if {'kg', 'bultos', 'subproducto_id'}.intersection(vals):
-            self.mapped('lote_id')._sincronizar_inventario()
+            lotes = self.mapped('lote_id')
+            lotes._sincronizar_inventario()
+            lotes.filtered(lambda l: l._inventario_activo())._recalcular_peps()
         return res
 
     def unlink(self):
+        lotes = self.mapped('lote_id')
         self.mapped('stock_move_id')._trilla_anular()
-        return super().unlink()
+        res = super().unlink()
+        lotes.filtered(lambda l: l._inventario_activo())._recalcular_peps()
+        return res
 
     @api.depends('bultos', 'subproducto_id.producto_venta_id.peso_empaque')
     def _compute_kg(self):
@@ -70,8 +75,8 @@ class TrillaResultado(models.Model):
 
     @api.depends('kg', 'precio_manual',
                  'subproducto_id.producto_venta_id.precio_referencia',
-                 'lote_id.venta_ids.kg', 'lote_id.venta_ids.valor',
-                 'lote_id.venta_ids.producto_id')
+                 'lote_id.asignacion_ids.kg', 'lote_id.asignacion_ids.valor',
+                 'lote_id.asignacion_ids.producto_id')
     def _compute_precio(self):
         for rec in self:
             producto = rec.subproducto_id.producto_venta_id

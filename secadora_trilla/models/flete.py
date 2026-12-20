@@ -14,6 +14,9 @@ class SecadoraFlete(models.Model):
         'secadora.trilla.lote', string='Lote de trilla', index='btree_not_null',
         copy=False, readonly=True,
         help='Lote de trilla cuyo viaje (envío de seco o venta) paga este flete.')
+    trilla_venta_id = fields.Many2one(
+        'secadora.trilla.venta', string='Venta de trilla', index='btree_not_null',
+        copy=False, readonly=True)
     trilla_creado = fields.Boolean(
         string='Creado desde trilla', copy=False, readonly=True,
         help='El flete lo creó el módulo de trilla (no vino de un pesaje).')
@@ -32,12 +35,19 @@ class TrillaFleteMixin(models.AbstractModel):
              'costos del lote. Sin marcar: lo paga la trilladora o el comprador.')
     vehiculo_id = fields.Many2one('secadora.vehiculo', string='Vehículo')
     flete_id = fields.Many2one(
-        'secadora.flete', string='Flete', copy=False, readonly=True, index='btree_not_null')
+        'secadora.flete', string='Flete en Transporte', copy=False, readonly=True, index='btree_not_null')
     flete_estado = fields.Selection(related='flete_id.state', string='Estado del flete')
 
     # Lo que cada modelo define: ruta, peso y datos del flete.
     def _flete_ruta(self):
         raise NotImplementedError
+
+    def _flete_empresa(self):
+        return self.lote_id.company_id
+
+    def _flete_enlace(self):
+        """Campos del flete que lo enlazan al viaje de trilla."""
+        return {'trilla_lote_id': self.lote_id.id}
 
     def _flete_existente(self):
         """Flete que ya existe para el viaje (p. ej. el del pesaje)."""
@@ -45,12 +55,12 @@ class TrillaFleteMixin(models.AbstractModel):
 
     def _flete_vals(self):
         self.ensure_one()
-        lote = self.lote_id
+        empresa = self._flete_empresa()
         origen, destino = self._flete_ruta()
         vals = {
-            'company_id': lote.company_id.id,
+            'company_id': empresa.id,
             'fecha': self.fecha,
-            'tercero_id': lote.dueno_id.id,
+            'tercero_id': empresa.partner_id.id,
             'pago_flete': 'agricultor',
             'vehiculo_id': self.vehiculo_id.id,
             'conductor_id': self.vehiculo_id.conductor_habitual_id.id,
@@ -60,8 +70,8 @@ class TrillaFleteMixin(models.AbstractModel):
             'empresa_origen_id': origen.company_id.id,
             'empresa_destino_id': destino.company_id.id,
             'peso_kg': self.kg,
-            'trilla_lote_id': lote.id,
         }
+        vals.update(self._flete_enlace())
         return vals
 
     def _sincronizar_flete(self):
@@ -77,7 +87,7 @@ class TrillaFleteMixin(models.AbstractModel):
                         rec.flete_id = False
                         flete.state = 'cancelado'
                     elif not flete.trilla_creado:
-                        flete.trilla_lote_id = False
+                        flete.write({k: False for k in rec._flete_enlace()})
                         rec.flete_id = False
                     else:
                         raise UserError(
@@ -87,14 +97,14 @@ class TrillaFleteMixin(models.AbstractModel):
             if not flete:
                 existente = rec._flete_existente().sudo()
                 if existente:
-                    existente.trilla_lote_id = rec.lote_id
+                    existente.write(rec._flete_enlace())
                     rec.flete_id = existente
                     continue
                 if not rec.vehiculo_id or not rec.kg:
                     continue
                 vals = rec._flete_vals()
                 vals['trilla_creado'] = True
-                rec.flete_id = Flete.with_company(rec.lote_id.company_id).create(vals)
+                rec.flete_id = Flete.with_company(rec._flete_empresa()).create(vals)
             elif flete.trilla_creado and flete.state in ESTADOS_EDITABLES:
                 vals = rec._flete_vals()
                 campos = ('fecha', 'vehiculo_id', 'origen_id', 'destino_id', 'peso_kg',
