@@ -9,7 +9,7 @@
                   sequence="35"
                   groups="secadora_gerencia.group_gerencia,bascula.group_bascula_admin"/>
 
-        <!-- Producción por Lote (pivot/gráfico/lista) -->
+        <!-- Producción por Lote (lista/pivot/gráfico) -->
         <menuitem id="menu_gerencia_produccion_lote"
                   name="Producción por Lote"
                   parent="menu_gerencia_root"

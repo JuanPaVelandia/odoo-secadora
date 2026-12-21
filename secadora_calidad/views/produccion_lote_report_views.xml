@@ -87,7 +87,7 @@
         <record id="action_produccion_lote_report" model="ir.actions.act_window">
             <field name="name">Producción por Lote</field>
             <field name="res_model">secadora.produccion.lote.report</field>
-            <field name="view_mode">pivot,graph,list</field>
+            <field name="view_mode">list,pivot,graph</field>
             <field name="search_view_id" ref="view_produccion_lote_report_search"/>
             <field name="context">{'search_default_group_finca': 1, 'search_default_group_lote': 1}</field>
             <field name="help" type="html">
