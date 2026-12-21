@@ -24,21 +24,29 @@ class SecadoraPesaje(models.Model):
     _inherit = 'secadora.pesaje'
 
     es_envio_trilla = fields.Boolean(
-        string='Envío a trilla', compute='_compute_es_envio_trilla', store=True, index=True,
-        help='Pesaje de salida con tipo "Servicio de trilla": suma al seco del dueño en la maquila.')
+        string='Envío a trilla', compute='_compute_es_envio_trilla', store=True, readonly=False,
+        index=True, tracking=True,
+        help='El seco de esta salida queda en la maquila para trillar: suma al seco del '
+             'dueño allá. Independiente del tipo de operación (puede ser la salida de un '
+             'secamiento). Se marca solo en las salidas a una maquila con arroz de una de '
+             'nuestras empresas; se puede corregir a mano.')
     trilla_consumo_ids = fields.One2many(
         'secadora.trilla.consumo', 'pesaje_id', string='Trillas que consumen este envío')
 
-    @api.depends('tipo_operacion_id', 'direccion')
+    @api.depends('tipo_operacion_id', 'direccion', 'destino_id', 'empresa_arroz_id')
     def _compute_es_envio_trilla(self):
         tipo = self.env.ref('secadora_trilla.tipo_operacion_trilla', raise_if_not_found=False)
         for rec in self:
-            rec.es_envio_trilla = bool(tipo) and rec.tipo_operacion_id == tipo \
-                and rec.direccion == 'salida'
+            salida = rec.direccion == 'salida'
+            rec.es_envio_trilla = salida and (
+                (bool(tipo) and rec.tipo_operacion_id == tipo)
+                or (rec.destino_id.es_trilladora and bool(rec.empresa_arroz_id)))
 
-    @api.constrains('tipo_operacion_id', 'destino_id', 'direccion')
+    @api.constrains('es_envio_trilla', 'destino_id', 'direccion')
     def _check_destino_trilla(self):
         for rec in self:
+            if rec.es_envio_trilla and rec.direccion != 'salida':
+                raise ValidationError('Solo un pesaje de salida puede ser envío a trilla.')
             if rec.es_envio_trilla and rec.destino_id and not rec.destino_id.es_trilladora:
                 raise ValidationError(
                     'Un envío a trilla debe tener como destino una maquila de trilla. '
@@ -49,7 +57,7 @@ class SecadoraPesaje(models.Model):
         self.ensure_one()
         return self.empresa_arroz_id or self.company_id
 
-    _CAMPOS_TRILLA = {'state', 'peso_neto', 'peso_bruto', 'peso_tara', 'tipo_operacion_id',
+    _CAMPOS_TRILLA = {'es_envio_trilla', 'state', 'peso_neto', 'peso_bruto', 'peso_tara', 'tipo_operacion_id',
                       'direccion', 'destino_id', 'empresa_arroz_id', 'fecha', 'company_id'}
 
     @api.model_create_multi

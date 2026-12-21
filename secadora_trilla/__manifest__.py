@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Trilla en maquila - Secadora La Gran Colombia',
-    'version': '19.0.3.0.0',
+    'version': '19.0.3.1.0',
     'category': 'Operations',
     'summary': 'Seco enviado a trillar, subproductos devueltos, ventas, costos y rendimientos',
     'description': """
@@ -9,7 +9,7 @@
         ============================================================
 
         Reemplaza las hojas "6.x Trilla Fedearroz":
-        - Seco en cada maquila: lo suman los pesajes de salida tipo "Servicio de
+        - Seco en cada maquila: lo suman los pesajes de salida marcados "Envío a
           trilla" y lo consumen las trillas por PEPS (de ahí el flete del seco)
         - Subproductos que devuelve la trilladora (excelso, partido, cristal...)
         - Inventario único por dueño y maquila: las trillas lo llenan y las ventas salen de él

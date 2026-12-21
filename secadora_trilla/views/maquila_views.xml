@@ -14,6 +14,17 @@
             </field>
         </record>
 
+        <record id="view_secadora_pesaje_form_trilla" model="ir.ui.view">
+            <field name="name">secadora.pesaje.form.trilla</field>
+            <field name="model">secadora.pesaje</field>
+            <field name="inherit_id" ref="bascula.view_secadora_pesaje_form"/>
+            <field name="arch" type="xml">
+                <field name="destino_id" position="after">
+                    <field name="es_envio_trilla" invisible="direccion != 'salida'"/>
+                </field>
+            </field>
+        </record>
+
         <record id="view_trilla_maquila_list" model="ir.ui.view">
             <field name="name">secadora.lugar.list.maquila</field>
             <field name="model">secadora.lugar</field>
@@ -37,8 +48,9 @@
             <field name="context">{'default_es_trilladora': True}</field>
             <field name="help" type="html">
                 <p class="o_view_nocontent_smiling_face">Registre los molinos que les trillan</p>
-                <p>Una maquila es un lugar marcado como "Maquila de trilla". Los pesajes de
-                   salida tipo "Servicio de trilla" deben ir a una de ellas.</p>
+                <p>Una maquila es un lugar marcado como "Maquila de trilla". Las salidas a
+                   una maquila con arroz nuestro quedan marcadas "Envío a trilla" y suman al
+                   seco del dueño allá.</p>
             </field>
         </record>
 
@@ -63,7 +75,7 @@
             <field name="res_model">secadora.trilla.saldo.seco</field>
             <field name="view_mode">list</field>
             <field name="help" type="html">
-                <p>Seco enviado con pesajes "Servicio de trilla" menos lo que reportan trillado los lotes.</p>
+                <p>Seco enviado con pesajes marcados "Envío a trilla" menos lo que reportan trillado los lotes.</p>
             </field>
         </record>
 

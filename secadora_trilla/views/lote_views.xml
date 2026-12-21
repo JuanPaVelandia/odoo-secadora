@@ -71,7 +71,7 @@
                         <div class="alert alert-warning" role="alert" invisible="kg_seco_sin_envio &lt; 1">
                             La maquila reporta más seco trillado del que hay registrado como enviado:
                             <field name="kg_seco_sin_envio" class="oe_inline"/> kg sin envío. Faltan
-                            pesajes de salida con tipo "Servicio de trilla" a esta maquila.
+                            pesajes de salida marcados "Envío a trilla" a esta maquila.
                         </div>
                         <div class="alert alert-warning" role="alert"
                              invisible="diferencia_resultado &lt; 1 and diferencia_resultado &gt; -1 or not kg_resultado">
@@ -81,7 +81,7 @@
                         <notebook>
                             <page string="Seco consumido (PEPS)" name="seco">
                                 <p class="text-muted">
-                                    El seco se envía con pesajes de salida tipo "Servicio de trilla" y se
+                                    El seco se envía con pesajes de salida marcados "Envío a trilla" y se
                                     acumula en la maquila. Cada trilla consume esos envíos en orden de
                                     llegada (PEPS); de aquí sale el flete del seco del lote.
                                 </p>
