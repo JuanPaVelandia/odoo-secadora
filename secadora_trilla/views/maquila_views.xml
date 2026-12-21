@@ -79,10 +79,30 @@
             </field>
         </record>
 
+        <record id="view_trilla_envios_list" model="ir.ui.view">
+            <field name="name">secadora.pesaje.list.envios.trilla</field>
+            <field name="model">secadora.pesaje</field>
+            <field name="priority">99</field>
+            <field name="arch" type="xml">
+                <list string="Envíos a trilla" create="0">
+                    <field name="name"/>
+                    <field name="fecha"/>
+                    <field name="empresa_arroz_id" string="Dueño"/>
+                    <field name="destino_id" string="Maquila"/>
+                    <field name="placa_texto" optional="show"/>
+                    <field name="tipo_operacion_id" optional="show"/>
+                    <field name="orden_servicio_id" optional="show"/>
+                    <field name="peso_neto" sum="Total"/>
+                    <field name="state" widget="badge"/>
+                </list>
+            </field>
+        </record>
+
         <record id="action_trilla_envios" model="ir.actions.act_window">
             <field name="name">Envíos a trilla</field>
             <field name="res_model">secadora.pesaje</field>
             <field name="view_mode">list,form</field>
+            <field name="view_id" ref="view_trilla_envios_list"/>
             <field name="domain">[('es_envio_trilla', '=', True)]</field>
         </record>
 
