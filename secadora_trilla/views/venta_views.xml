@@ -21,8 +21,8 @@
                     <field name="valor" sum="Total"/>
                     <field name="cargue_kg" optional="hide"/>
                     <field name="cargue" optional="hide" sum="Total"/>
-                    <field name="vehiculo_id" optional="show"/>
-                    <field name="placa" optional="hide"/>
+                    <field name="placa"/>
+                    <field name="vehiculo_id" optional="hide"/>
                     <field name="origen_id" options="{'no_create': True}"/>
                     <field name="destino_id" optional="show"/>
                     <field name="pagamos_flete" widget="boolean_toggle"/>

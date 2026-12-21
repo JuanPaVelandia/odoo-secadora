@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Trilla en maquila - Secadora La Gran Colombia',
-    'version': '19.0.3.1.1',
+    'version': '19.0.3.1.2',
     'category': 'Operations',
     'summary': 'Seco enviado a trillar, subproductos devueltos, ventas, costos y rendimientos',
     'description': """
