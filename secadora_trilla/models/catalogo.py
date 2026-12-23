@@ -28,9 +28,16 @@ class TrillaProducto(models.Model):
         'product.product',
         string='Producto de Odoo',
         domain=[('sale_ok', '=', True)],
-        help='Producto con el que se factura y se lleva el inventario (en kg). '
-             'Sin producto, este artículo no entra al inventario ni se puede facturar.',
+        help='Producto con el que se factura y se lleva el inventario (en bultos; '
+             'en kg si sale a granel). Sin producto, este artículo no entra al '
+             'inventario ni se puede facturar.',
     )
+
+    def _cantidad_inventario(self, kg):
+        """Cantidad del inventario de Odoo para `kg`: bultos si el producto
+        se empaca, kg si sale a granel."""
+        self.ensure_one()
+        return kg / self.peso_empaque if self.peso_empaque else kg
 
 
 class TrillaSubproducto(models.Model):

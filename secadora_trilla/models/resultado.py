@@ -53,8 +53,10 @@ class TrillaResultado(models.Model):
 
     def unlink(self):
         lotes = self.mapped('lote_id')
-        self.mapped('stock_move_id')._trilla_anular()
         res = super().unlink()
+        # El movimiento es por producto (excelso y partido comparten el del
+        # blanco): se rehace con las líneas que quedan.
+        lotes._sincronizar_inventario()
         lotes.filtered(lambda l: l._inventario_activo())._recalcular_peps()
         return res
 

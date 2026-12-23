@@ -166,7 +166,7 @@ class TrillaVenta(models.Model):
         for rec in self:
             rec.stock_move_id = Move._trilla_sincronizar(
                 rec.stock_move_id, rec.company_id, rec.origen_id, rec.producto_id.product_id,
-                rec.kg, False, rec.fecha, rec._referencia())
+                rec.producto_id._cantidad_inventario(rec.kg), False, rec.fecha, rec._referencia())
 
     def _flete_empresa(self):
         return self.company_id

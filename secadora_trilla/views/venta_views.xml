@@ -82,10 +82,10 @@
                     <field name="company_id"/>
                     <field name="lugar_id"/>
                     <field name="producto_id"/>
-                    <field name="kg_producido" sum="Total"/>
-                    <field name="kg_vendido" sum="Total"/>
+                    <field name="bultos_saldo" sum="Total" decoration-danger="bultos_saldo &lt; 0" class="fw-bold"/>
+                    <field name="kg_producido" sum="Total" optional="show"/>
+                    <field name="kg_vendido" sum="Total" optional="show"/>
                     <field name="kg_saldo" sum="Total" decoration-danger="kg_saldo &lt; 0"/>
-                    <field name="bultos_saldo"/>
                     <field name="kg_pendiente" sum="Total" optional="show"/>
                 </list>
             </field>

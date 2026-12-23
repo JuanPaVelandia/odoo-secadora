@@ -58,7 +58,7 @@ class StockMove(models.Model):
 
     @api.model
     def _trilla_sincronizar(self, move, company, lugar, producto, cantidad, entrada, fecha, referencia, lote=None):
-        """Deja hecho un movimiento de `cantidad` (kg) y lo devuelve.
+        """Deja hecho un movimiento de `cantidad` (bultos, o kg a granel) y lo devuelve.
 
         Entrada: producción → ubicación de trilla. Salida: trilla → clientes.
         Un movimiento hecho no se borra: si cambia el producto o la cantidad
@@ -98,6 +98,7 @@ class StockMove(models.Model):
                 raise UserError('No se pudo registrar el movimiento de inventario (%s).' % referencia)
         elif float_compare(move.quantity, cantidad, precision_rounding=move.product_uom.rounding or 0.01):
             move.quantity = cantidad
+            move.product_uom_qty = cantidad
         if move.origin != referencia:
             move.origin = referencia
         fecha_hora = datetime.combine(fecha or fields.Date.context_today(self), time(12))

@@ -286,13 +286,21 @@ class TrillaLote(models.Model):
         for rec in self:
             if not rec._inventario_activo():
                 continue
-            # Excelso y partido entran juntos como un mismo producto: un
-            # movimiento por línea de resultado.
-            for r in rec.resultado_ids:
-                r.stock_move_id = Move._trilla_sincronizar(
-                    r.stock_move_id, rec.company_id, rec.lugar_trilla_id,
-                    r.subproducto_id.producto_venta_id.product_id,
-                    r.kg, True, rec.fecha, '%s %s' % (rec.name, r.subproducto_id.name), lote=rec)
+            # Un movimiento por producto de venta, en bultos: excelso y
+            # partido entran juntos como blanco (bultos de la suma).
+            for prod in rec.resultado_ids.mapped('subproducto_id.producto_venta_id'):
+                lineas = rec.resultado_ids.filtered(
+                    lambda r: r.subproducto_id.producto_venta_id == prod)
+                moves = lineas.mapped('stock_move_id')
+                (moves[1:])._trilla_anular()
+                move = Move._trilla_sincronizar(
+                    moves[:1], rec.company_id, rec.lugar_trilla_id, prod.product_id,
+                    prod._cantidad_inventario(sum(lineas.mapped('kg'))), True, rec.fecha,
+                    '%s %s' % (rec.name, prod.name), lote=rec)
+                lineas.write({'stock_move_id': move.id})
+            # Movimientos de líneas que ya no existen o cambiaron de producto.
+            sobran = rec.stock_move_ids - rec.resultado_ids.mapped('stock_move_id')
+            sobran._trilla_anular()
 
     def _anular_inventario(self):
         for rec in self:
