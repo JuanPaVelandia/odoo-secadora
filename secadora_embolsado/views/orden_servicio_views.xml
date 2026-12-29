@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Merma estimada contra la real. Solo en pantalla: el PDF de la
+         liquidación que se envía al cliente no la lleva. -->
+    <record id="view_orden_servicio_form_inherit_merma_estimada" model="ir.ui.view">
+        <field name="name">secadora.orden.servicio.form.inherit.merma.estimada</field>
+        <field name="model">secadora.orden.servicio</field>
+        <field name="inherit_id" ref="bascula.view_orden_servicio_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='merma_real_porcentaje']" position="after">
+                <field name="merma_estimada" invisible="not merma_estimada_porcentaje"/>
+                <field name="merma_estimada_porcentaje" invisible="not merma_estimada_porcentaje"/>
+                <field name="merma_diferencia"
+                       invisible="not merma_estimada_porcentaje or not peso_salida_real"
+                       decoration-danger="merma_diferencia &gt; 0"
+                       decoration-success="merma_diferencia &lt; 0"/>
+                <field name="merma_kg_sin_humedad"
+                       invisible="not merma_estimada_porcentaje or not merma_kg_sin_humedad"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -38,13 +38,19 @@ class PosicionArroz(models.Model):
         self.ensure_one()
         if not self.humedad:
             return 1.0
+        return self._factor_doble_descuento(self.humedad, self.impurezas)
+
+    @api.model
+    def _factor_doble_descuento(self, humedad, impurezas):
+        """Factor para una humedad e impureza dadas. La usa también la merma
+        estimada de la orden de servicio."""
         h_obj, i_pct = self._objetivos_doble_descuento()
-        factor_h = min((100.0 - self.humedad) / (100.0 - h_obj), 1.0) if h_obj < 100 else 1.0
+        factor_h = min((100.0 - humedad) / (100.0 - h_obj), 1.0) if h_obj < 100 else 1.0
         factor_i = 1.0
-        if self.impurezas:
-            i_obj = self.impurezas * i_pct / 100.0
+        if impurezas:
+            i_obj = impurezas * i_pct / 100.0
             if i_obj < 100:
-                factor_i = min((100.0 - self.impurezas) / (100.0 - i_obj), 1.0)
+                factor_i = min((100.0 - impurezas) / (100.0 - i_obj), 1.0)
         return factor_h * factor_i
 
     def _estimar_peso_seco(self):

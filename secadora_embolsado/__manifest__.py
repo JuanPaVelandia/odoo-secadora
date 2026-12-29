@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Embolsado en Silobolsas',
-    'version': '19.0.3.6.0',
+    'version': '19.0.3.7.0',
     'category': 'Operations',
     'summary': 'Registro de llenado de silobolsas con arroz en proceso',
     'description': """
@@ -34,6 +34,7 @@
         'views/embolsado_tara_views.xml',
         'views/sitio_muestra_views.xml',
         'views/posicion_arroz_views.xml',
+        'views/orden_servicio_views.xml',
         'views/analisis_lab_views.xml',
         'views/certificado_inventario_views.xml',
         'views/desembolsado_views.xml',
