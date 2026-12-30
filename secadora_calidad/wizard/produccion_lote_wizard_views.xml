@@ -39,6 +39,44 @@
             <field name="target">new</field>
         </record>
 
+        <!-- Mensaje de WhatsApp: se abre con el botón de cada lote en la lista
+             de Producción por Lote. Prioridad alta para que no reemplace al
+             formulario de imprimir. -->
+        <record id="view_produccion_lote_mensaje_form" model="ir.ui.view">
+            <field name="name">secadora.produccion.lote.wizard.mensaje.form</field>
+            <field name="model">secadora.produccion.lote.wizard</field>
+            <field name="priority">99</field>
+            <field name="arch" type="xml">
+                <form string="Mensaje de producción">
+                    <field name="company_id" invisible="1"/>
+                    <group>
+                        <field name="lote_ids" string="Lote" widget="many2many_tags" readonly="1"/>
+                        <field name="cosecha_ids" widget="many2many_tags"
+                               options="{'no_create': True}"/>
+                    </group>
+                    <field name="mensaje" nolabel="1"/>
+                    <div class="text-muted" invisible="mensaje">
+                        No hay entradas de arroz de este lote en esa cosecha.
+                    </div>
+                    <footer>
+                        <field name="mensaje" widget="CopyClipboardButton" string="Copiar mensaje"/>
+                        <button string="Cerrar" class="btn-secondary" special="cancel"
+                                data-hotkey="x"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record id="action_produccion_lote_mensaje" model="ir.actions.act_window">
+            <field name="name">Mensaje para WhatsApp</field>
+            <field name="res_model">secadora.produccion.lote.wizard</field>
+            <field name="view_mode">form</field>
+            <field name="view_id" ref="view_produccion_lote_mensaje_form"/>
+            <field name="target">new</field>
+            <!-- Sin empresa: la lista tampoco filtra por empresa -->
+            <field name="context">{'mensaje_lote_id': active_id, 'default_company_id': False}</field>
+        </record>
+
         <!-- El menú vive en el módulo secadora_gerencia (menú Gerencia) -->
 
     </data>

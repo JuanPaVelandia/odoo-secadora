@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Calidad y Laboratorio - Secadora',
-    'version': '19.0.1.9.0',
+    'version': '19.0.1.10.0',
     'category': 'Operations',
     'summary': 'Análisis de calidad de arroz y peso comercial',
     'description': """
@@ -27,8 +27,9 @@
         'views/orden_servicio_views.xml',
         'views/res_config_settings_views.xml',
         'views/menu_views.xml',
-        'views/produccion_lote_report_views.xml',
+        # El wizard va antes: la lista usa su acción de mensaje
         'wizard/produccion_lote_wizard_views.xml',
+        'views/produccion_lote_report_views.xml',
         'report/analisis_lab_report.xml',
         'report/produccion_lote_report.xml',
     ],

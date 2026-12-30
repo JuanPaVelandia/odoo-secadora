@@ -41,6 +41,83 @@ class ProduccionLoteWizard(models.TransientModel):
         default=lambda self: self.env.company,
         help='Vacío = todas las empresas',
     )
+    mensaje = fields.Text(
+        string='Mensaje',
+        compute='_compute_mensaje',
+        readonly=False,
+        help='Se puede retocar antes de copiarlo; no se guarda.',
+    )
+
+    @api.model
+    def default_get(self, fields_list):
+        """Al abrir el mensaje de un lote se propone la cosecha de su última
+        mula, que es la que se quiere contar."""
+        res = super().default_get(fields_list)
+        lote_id = self.env.context.get('mensaje_lote_id')
+        if lote_id:
+            res['lote_ids'] = [(6, 0, [lote_id])]
+            ultima = self.env['secadora.produccion.lote.report'].search(
+                [('lote_id', '=', lote_id), ('cosecha_id', '!=', False)],
+                order='fecha desc, id desc', limit=1)
+            if ultima:
+                res['cosecha_ids'] = [(6, 0, ultima.cosecha_id.ids)]
+        return res
+
+    @api.depends('finca_id', 'lote_ids', 'cosecha_ids', 'fecha_desde',
+                 'fecha_hasta', 'company_id')
+    def _compute_mensaje(self):
+        for rec in self:
+            # Sin lote no se arma: serían todos los lotes de todas las fincas
+            grupos = rec._get_grupos() if rec.lote_ids else []
+            rec.mensaje = '\n\n'.join(
+                rec._mensaje_grupo(g) for g in grupos) or False
+
+    @staticmethod
+    def _numero(valor, decimales=0):
+        """1234567.8 → 1.234.567,8 (los asteriscos son negrilla en WhatsApp)."""
+        texto = '{:,.{d}f}'.format(valor, d=decimales)
+        return texto.translate(str.maketrans(',.', '.,'))
+
+    def _mensaje_grupo(self, g):
+        """Texto de WhatsApp de un grupo de _get_grupos(). Lo que no se midió
+        no sale, salvo el grano partido, que siempre se quiere ver."""
+        num = self._numero
+        lineas = [
+            '*PRODUCCIÓN DE ARROZ*',
+            '*%s - Lote %s*' % (g['finca'].name, g['lote'].name),
+            '',
+        ]
+        if g['cosecha']:
+            lineas.append('Cosecha: %s' % g['cosecha'].name)
+        if g['variedades']:
+            lineas.append('Variedad: %s' % g['variedades'])
+        if g['hectareas']:
+            lineas.append('Hectáreas: %s' % ('%g' % round(g['hectareas'], 2)).replace('.', ','))
+        lineas += [
+            'Corta: %s al %s' % (
+                g['fecha_inicio_corta'].strftime('%d/%m/%Y'),
+                g['fecha_fin_corta'].strftime('%d/%m/%Y')),
+            'Mulas: %s' % g['num_mulas'],
+            '',
+            '*Total: %s kg*' % num(g['total_kg']),
+        ]
+        if g['hectareas']:
+            lineas += [
+                '*Rendimiento: %s bultos/ha*' % num(g['bultos_ha'], 1),
+                'Corregido a humedad 22%%: %s bultos/ha' % num(
+                    g['bultos_ha_corregido'], 1),
+            ]
+        calidad = [
+            '%s: %s%%' % (nombre, num(g[campo], 1))
+            for nombre, campo in (
+                ('Humedad', 'humedad'),
+                ('Impurezas', 'impurezas'))
+            if g[campo]
+        ]
+        calidad.append('Grano partido: %s' % (
+            num(g['grano_partido'], 1) + '%' if g['grano_partido'] else 'sin medir'))
+        lineas += [''] + calidad
+        return '\n'.join(lineas)
 
     @api.onchange('finca_id')
     def _onchange_finca_id(self):

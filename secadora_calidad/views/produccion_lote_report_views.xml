@@ -55,6 +55,12 @@
                     <field name="impurezas" optional="show"/>
                     <field name="grano_partido" optional="hide"/>
                     <field name="temperatura" optional="hide"/>
+                    <!-- Botón en la fila de cada lote (al desplegarla) -->
+                    <groupby name="lote_id">
+                        <button name="%(action_produccion_lote_mensaje)d" type="action"
+                                string="Mensaje WhatsApp" icon="fa-whatsapp"
+                                class="btn-link"/>
+                    </groupby>
                 </list>
             </field>
         </record>
