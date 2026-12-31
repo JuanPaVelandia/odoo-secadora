@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Facturas Electrónicas desde Correo',
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.1.0',
     'category': 'Accounting',
     'summary': 'Procesa facturas electrónicas colombianas (UBL/DIAN) recibidas por correo',
     'description': """
@@ -24,6 +24,7 @@
         'security/ir.model.access.csv',
         'data/cron_data.xml',
         'views/factura_email_views.xml',
+        'views/account_move_views.xml',
         'wizard/reprocesar_wizard_views.xml',
         'views/menu_views.xml',
     ],

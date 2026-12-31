@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Odoo ya trae la empresa en la lista, pero oculta por defecto. En las
+         facturas de proveedor se muestra para saber a cuál empresa llegó. -->
+    <record id="view_in_invoice_bill_tree_inherit_empresa" model="ir.ui.view">
+        <field name="name">account.move.bill.list.empresa</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_in_invoice_bill_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='company_id'][@optional]" position="attributes">
+                <attribute name="optional">show</attribute>
+                <attribute name="string">Empresa</attribute>
+            </xpath>
+        </field>
+    </record>
+</odoo>
