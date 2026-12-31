@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_importar" model="ir.ui.view">
+        <field name="name">secadora.dian.importar.form</field>
+        <field name="model">secadora.dian.importar</field>
+        <field name="arch" type="xml">
+            <form string="Cargar Excel de la DIAN">
+                <p>Cargue el listado de documentos tal como lo descarga de la DIAN. Con él se detectan las notas crédito y las facturas que faltan en Odoo.</p>
+                <group>
+                    <field name="company_id" groups="base.group_multi_company"/>
+                    <field name="nombre" invisible="1"/>
+                    <field name="archivo" filename="nombre"/>
+                </group>
+                <footer>
+                    <button name="action_importar" type="object" string="Cargar" class="btn-primary"/>
+                    <button special="cancel" string="Cancelar"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="action_importar" model="ir.actions.act_window">
+        <field name="name">Cargar Excel de la DIAN</field>
+        <field name="res_model">secadora.dian.importar</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

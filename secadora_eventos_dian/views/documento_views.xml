@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_documento_list" model="ir.ui.view">
+        <field name="name">secadora.dian.documento.list</field>
+        <field name="model">secadora.dian.documento</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" decoration-danger="falta">
+                <field name="fecha"/>
+                <field name="tipo"/>
+                <field name="numero"/>
+                <field name="proveedor"/>
+                <field name="nit" optional="hide"/>
+                <field name="forma_pago"/>
+                <field name="total" sum="Total"/>
+                <field name="ref_numero"/>
+                <field name="move_id"/>
+                <field name="falta" column_invisible="1"/>
+                <field name="company_id" optional="hide"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_documento_search" model="ir.ui.view">
+        <field name="name">secadora.dian.documento.search</field>
+        <field name="model">secadora.dian.documento</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="numero"/>
+                <field name="proveedor"/>
+                <field name="cufe"/>
+                <filter name="falta" string="Faltan en Odoo" domain="[('falta', '=', True)]"/>
+                <separator/>
+                <filter name="credito" string="Facturas a crédito" domain="[('tipo', '=', 'factura'), ('forma_pago', '=', '2')]"/>
+                <filter name="nc" string="Notas crédito" domain="[('tipo', '=', 'nc')]"/>
+                <filter name="nc_sin" string="Notas crédito sin factura identificada" domain="[('tipo', '=', 'nc'), ('ref_consultada', '=', True), ('ref_cufe', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+    <record id="action_documento" model="ir.actions.act_window">
+        <field name="name">Documentos según la DIAN</field>
+        <field name="res_model">secadora.dian.documento</field>
+        <field name="view_mode">list</field>
+    </record>
+</odoo>

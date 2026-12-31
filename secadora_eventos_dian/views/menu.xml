@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_raiz" name="Acuses DIAN" parent="account.menu_finance_payables" sequence="60"/>
+    <menuitem id="menu_facturas" name="Facturas a crédito" parent="menu_raiz" action="action_move_eventos" sequence="10"/>
+    <menuitem id="menu_documentos" name="Documentos según la DIAN" parent="menu_raiz" action="action_documento" sequence="20"/>
+    <menuitem id="menu_importar" name="Cargar Excel de la DIAN" parent="menu_raiz" action="action_importar" sequence="30"/>
+    <menuitem id="menu_config" name="Configurar" parent="menu_raiz" action="action_company_eventos" sequence="40" groups="base.group_system"/>
+</odoo>

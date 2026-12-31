@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_move_eventos_list" model="ir.ui.view">
+        <field name="name">account.move.eventos.dian.list</field>
+        <field name="model">account.move</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0" decoration-danger="ev_dian_estado == 'error'" decoration-success="ev_dian_estado == 'aceptada'" decoration-muted="ev_dian_estado in ('no_aplica', 'nota_credito', 'excluida')">
+                <header>
+                    <button name="action_ev_dian_aceptar" type="object" string="Recibí el bien y acepto" class="btn-primary"
+                            confirm="Se enviarán a la DIAN el recibo del bien y la aceptación de las facturas seleccionadas. No se puede deshacer y ya no se podrán reclamar. ¿Continuar?"/>
+                    <button name="action_ev_dian_reintentar" type="object" string="Reintentar"/>
+                    <button name="action_ev_dian_excluir" type="object" string="Excluir"/>
+                    <button name="action_ev_dian_incluir" type="object" string="Incluir"/>
+                </header>
+                <field name="invoice_date" string="Fecha"/>
+                <field name="ref" string="Factura"/>
+                <field name="partner_id" string="Proveedor"/>
+                <field name="amount_total_signed" string="Total" sum="Total" optional="hide"/>
+                <field name="amount_total" string="Total"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="payment_state" widget="badge" optional="hide"/>
+                <field name="ev_dian_estado" widget="badge" decoration-danger="ev_dian_estado == 'error'" decoration-success="ev_dian_estado == 'aceptada'" decoration-info="ev_dian_estado in ('acuse', 'recibo')" decoration-warning="ev_dian_estado == 'pendiente'"/>
+                <field name="ev_dian_aceptar"/>
+                <field name="ev_dian_error"/>
+                <field name="name" optional="hide"/>
+                <field name="company_id" optional="hide"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_move_eventos_search" model="ir.ui.view">
+        <field name="name">account.move.eventos.dian.search</field>
+        <field name="model">account.move</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="ref" string="Factura"/>
+                <field name="partner_id" string="Proveedor"/>
+                <filter name="por_aceptar" string="Por aceptar" domain="[('ev_dian_estado', 'in', ['acuse', 'recibo']), ('ev_dian_aceptar', '=', False)]"/>
+                <filter name="pendiente" string="Sin acuse" domain="[('ev_dian_estado', '=', 'pendiente')]"/>
+                <filter name="error" string="Con error" domain="[('ev_dian_error', '!=', False)]"/>
+                <filter name="aceptada" string="Aceptadas" domain="[('ev_dian_estado', '=', 'aceptada')]"/>
+                <separator/>
+                <filter name="credito" string="A crédito" domain="[('ev_dian_forma_pago', '=', '2')]"/>
+                <separator/>
+                <filter name="fecha" string="Fecha" date="invoice_date"/>
+                <group>
+                    <filter name="g_estado" string="Estado" context="{'group_by': 'ev_dian_estado'}"/>
+                    <filter name="g_partner" string="Proveedor" context="{'group_by': 'partner_id'}"/>
+                    <filter name="g_mes" string="Mes" context="{'group_by': 'invoice_date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_move_eventos" model="ir.actions.act_window">
+        <field name="name">Acuses DIAN de compras</field>
+        <field name="res_model">account.move</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('move_type', '=', 'in_invoice'), ('ev_dian_estado', '!=', False)]</field>
+        <field name="context">{'search_default_credito': 1, 'search_default_g_estado': 1, 'default_move_type': 'in_invoice'}</field>
+        <field name="search_view_id" ref="view_move_eventos_search"/>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_move_eventos_list')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('account.view_move_form')})]"/>
+    </record>
+</odoo>

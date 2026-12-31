@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="get_status_event">
+        <wcf:GetStatusEvent xmlns:wcf="http://wcf.dian.colombia">
+            <wcf:trackId t-esc="track_id"/>
+        </wcf:GetStatusEvent>
+    </template>
+</odoo>
