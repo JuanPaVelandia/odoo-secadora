@@ -202,6 +202,19 @@ class ProduccionLoteReport(models.Model):
                 nuevas.sort(key=lambda r: r[indice] is None)
         return nuevas
 
+    def action_ver_pesaje(self):
+        """Clic en una fila de la lista: abre el pesaje de esa mula."""
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': self.pesaje_id.display_name,
+            'res_model': 'secadora.pesaje',
+            'res_id': self.pesaje_id.id,
+            'view_mode': 'form',
+            'views': [(False, 'form')],
+            'target': 'current',
+        }
+
     def init(self):
         tools.drop_view_if_exists(self.env.cr, self._table)
         self.env.cr.execute("""
@@ -269,7 +282,11 @@ class ProduccionLoteReport(models.Model):
                     JOIN secadora_pesaje p ON p.id = d.pesaje_id
                     JOIN tot t ON t.pesaje_id = d.pesaje_id
                 )
-                SELECT ROW_NUMBER() OVER (ORDER BY b.pesaje_id, b.lote_id) AS id,
+                -- El id sale del pesaje, no de la posición en el reporte: si
+                -- entra otra mula con la lista abierta, el clic en una fila
+                -- sigue abriendo el pesaje que se ve.
+                SELECT b.pesaje_id * 1000 + ROW_NUMBER() OVER (
+                           PARTITION BY b.pesaje_id ORDER BY b.lote_id) AS id,
                        b.pesaje_id,
                        p.name,
                        p.fecha,

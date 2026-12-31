@@ -35,7 +35,8 @@
             <field name="name">secadora.produccion.lote.report.list</field>
             <field name="model">secadora.produccion.lote.report</field>
             <field name="arch" type="xml">
-                <list string="Producción por Finca y Lote" create="false" edit="false" delete="false">
+                <list string="Producción por Finca y Lote" create="false" edit="false" delete="false"
+                      action="action_ver_pesaje" type="object">
                     <field name="name"/>
                     <field name="fecha"/>
                     <field name="finca_id"/>
